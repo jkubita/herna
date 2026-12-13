@@ -19,9 +19,10 @@ button{font:inherit;color:inherit}
 .hlavicka{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 0}
 .logo{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--inkoust)}
 .logo svg{width:38px;height:38px;flex:none}
-.logo span{font-family:var(--nadpis);font-size:21px;font-weight:600}
-.nav{display:none;align-items:center;gap:4px}
-.nav a{padding:12px 14px;font-weight:700;text-decoration:none}
+.logo{min-width:0}
+.logo span{font-family:var(--nadpis);font-size:20px;font-weight:600;white-space:nowrap}
+.nav{display:flex;align-items:center;gap:0}
+.nav a{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 8px;font-weight:700;font-size:15px;text-decoration:none;white-space:nowrap}
 
 /* tlačítka */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 20px;border-radius:12px;border:0;background:var(--inkoust);color:#fff;font-weight:800;font-size:15px;text-decoration:none;cursor:pointer}
@@ -36,6 +37,8 @@ button{font:inherit;color:inherit}
 .ikona-btn{width:44px;height:44px;flex:none;padding:0;border-radius:12px;border:2px solid var(--linka);background:#fff;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;text-decoration:none;color:var(--inkoust)}
 .ikona-btn:hover{border-color:var(--inkoust)}
 .ikona-btn svg,.btn svg{width:20px;height:20px;flex:none}
+
+.jen-pc{display:none}
 
 /* úvod */
 .uvod{display:flex;flex-wrap:wrap;align-items:center;gap:32px;padding:16px 0 32px}
@@ -64,7 +67,7 @@ h1{margin:0;font-family:var(--nadpis);font-weight:700;font-size:clamp(38px,9vw,6
 .karta .hrat{pointer-events:none}
 
 /* seznam her */
-.seznam{display:flex;flex-direction:column;gap:16px;padding-bottom:48px}
+.seznam{display:flex;flex-direction:column;gap:16px;padding:8px 0 40px}
 .seznam-hlava{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px}
 h2{margin:0;font-family:var(--nadpis);font-weight:600;font-size:clamp(26px,4vw,36px)}
 .filtry{display:flex;gap:8px;overflow-x:auto;margin:0 -20px;padding:2px 20px 6px;scrollbar-width:none}
@@ -78,14 +81,21 @@ h2{margin:0;font-family:var(--nadpis);font-weight:600;font-size:clamp(26px,4vw,3
 .mrizka{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .prazdno{grid-column:1/-1;padding:32px 0;text-align:center;color:var(--text3);font-weight:700}
 
-.pata{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 16px;padding:24px 0 36px;border-top:2px solid var(--linka);font-size:15px;color:var(--text2)}
+.pata{display:flex;flex-direction:column;gap:18px;padding:24px 0 36px;border-top:2px solid var(--linka);font-size:15px;color:var(--text2)}
 .pata strong{color:var(--inkoust)}
+.pata-ikona{display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+.pata-ikona[hidden]{display:none}
+.navod{margin:0;padding:12px 14px;background:#fff;border-radius:12px;border:2px solid var(--linka);color:var(--text2);max-width:34em}
+.navod b{color:var(--inkoust)}
+.pata-radek{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 16px;align-items:center}
+.pata-radek a{font-weight:700}
 
 @media (min-width:720px){
   .obal{padding:0 32px}
   .hlavicka{padding:24px 0}
   .logo svg{width:44px;height:44px}.logo span{font-size:24px}
-  .nav{display:flex}
+  .nav a{padding:0 14px;font-size:16px}
+  .jen-pc{display:inline}
   .uvod{padding:40px 0 64px;gap:40px}
   .akce{width:auto}.akce .btn{flex:none}
   .novinka{display:flex}
@@ -97,5 +107,6 @@ h2{margin:0;font-family:var(--nadpis);font-weight:600;font-size:clamp(26px,4vw,3
   .karta-telo{padding:0 4px}
   .filtry{margin:0;padding:0;overflow:visible;flex-wrap:wrap}
   .hledat{width:240px}
-  .seznam{gap:24px;padding-bottom:72px}
+  .seznam{gap:24px;padding:16px 0 64px}
+  .seznam-hlava{justify-content:flex-start}
 }

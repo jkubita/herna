@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>O herně – Jáchymova herna</title>
+<meta name="description" content="Jednoduché hry přímo v prohlížeči. Bez instalace, bez přihlašování, bez reklam.">
+<meta name="theme-color" content="#F7F5EF">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="ikona-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styl.css">
+<style>
+.o{display:flex;flex-direction:column;gap:18px;align-items:flex-start;padding:16px 0 48px;max-width:40em}
+.o p{margin:0;color:var(--text2);font-size:17px}
+.o h2{font-size:24px;margin-top:10px}
+.o .perex{font-size:clamp(17px,2.4vw,20px)}
+</style>
+</head>
+<body>
+<div class="obal">
+
+<header class="hlavicka">
+  <a href="./" class="logo"><img src="logo.svg" alt="" width="44" height="44" style="width:auto;height:clamp(38px,5vw,44px)"><span>Jáchymova herna</span></a>
+  <nav class="nav" aria-label="Hlavní">
+    <a href="./">Všechny hry</a>
+  </nav>
+</header>
+
+<main class="o">
+  <span class="nadtitulek">Hry od Jáchyma pro všechny</span>
+  <h1>Hry, které se hrají <span class="zvyrazni">hned</span>.</h1>
+  <p class="perex">Jednoduché hry přímo v prohlížeči. Bez instalace, bez přihlašování, bez reklam. Klikni a hraj – na mobilu i na počítači.</p>
+  <a href="./" class="btn btn-velke btn-hlavni">Zobrazit všechny hry</a>
+
+  <h2>Jak to funguje</h2>
+  <p>Každá hra je samostatná stránka, která běží celá ve tvém prohlížeči. Nic se nestahuje a nikam se nic neposílá. Rekordy a uložený postup si hry pamatují jen v tom prohlížeči, kde hraješ.</p>
+
+  <h2>Herna jako aplikace</h2>
+  <p>Na mobilu si můžeš přidat ikonu herny na plochu. Pak se otevře jako aplikace, bez adresního řádku. Tlačítko najdeš dole na stránce.</p>
+</main>
+
+<footer class="pata">
+  <div class="pata-ikona" id="pata-ikona">
+    <button class="btn btn-svetle" id="instalovat" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M12 8v6M9 11h6"/></svg>Přidat ikonu na plochu mobilu</button>
+    <p class="navod" id="navod" hidden></p>
+  </div>
+  <div class="pata-radek"><strong>Jáchymova herna</strong><a href="./">Všechny hry</a></div>
+</footer>
+
+</div>
+<script src="instalace.js"></script>
+</body>
+</html>

@@ -20,28 +20,15 @@
 <header class="hlavicka">
   <a href="./" class="logo"><img src="logo.svg" alt="" width="44" height="44" style="width:auto;height:clamp(38px,5vw,44px)"><span>Jáchymova herna</span></a>
   <nav class="nav" aria-label="Hlavní">
-    <a href="#hry">Všechny hry</a>
-    <a href="#o-herne">O herně</a>
+    <a href="#" id="nahodna" class="kostka" aria-label="Náhodná hra"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1.4" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.4" fill="currentColor"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/></svg><span class="jen-pc">Náhodná hra</span></a>
+    <a href="o-herne.html">O herně</a>
   </nav>
 </header>
 
 <main>
-<section class="uvod">
-  <div class="uvod-text">
-    <span class="nadtitulek">Hry od Jáchyma pro všechny</span>
-    <h1>Hry, které se hrají <span class="zvyrazni">hned</span>.</h1>
-    <p class="perex">Jednoduché hry přímo v prohlížeči. Bez instalace, bez přihlašování, bez reklam. Klikni a hraj – na mobilu i na počítači.</p>
-    <div class="akce">
-      <a href="#" id="nahodna" class="btn btn-velke btn-hlavni">Zahrát náhodnou hru</a>
-      <a href="#hry" class="btn btn-velke btn-obrys">Všechny hry</a>
-    </div>
-  </div>
-  <div class="novinka" id="novinka"></div>
-</section>
-
 <section class="seznam" id="hry">
   <div class="seznam-hlava">
-    <h2>Všechny hry</h2>
+    <h1 class="sr">Jáchymova herna – všechny hry</h1>
     <label class="hledat">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5A5F7D" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
       <span class="sr">Hledat hru</span>
@@ -53,9 +40,12 @@
 </section>
 </main>
 
-<footer class="pata" id="o-herne">
-  <strong>Jáchymova herna</strong>
-  <span>Hry běží přímo v prohlížeči. Bez reklam, bez sbírání dat.</span>
+<footer class="pata">
+  <div class="pata-ikona" id="pata-ikona">
+    <button class="btn btn-svetle" id="instalovat" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M12 8v6M9 11h6"/></svg>Přidat ikonu na plochu mobilu</button>
+    <p class="navod" id="navod" hidden></p>
+  </div>
+  <div class="pata-radek"><strong>Jáchymova herna</strong><a href="o-herne.html">O herně</a></div>
 </footer>
 
 </div>
@@ -85,16 +75,6 @@
       <div class="karta-telo"><h3>${esc(h.nazev)}</h3><p>${esc(h.popis)}</p></div>
       <div class="karta-pata"><div class="stitky">${(h.stitky || []).map(s => `<span class="stitek">${esc(s)}</span>`).join('')}</div><span class="btn hrat">Hrát</span></div>
     </a>`;
-  }
-
-  // Novinka vedle úvodu (jen na větších displejích)
-  if (hry[0]) {
-    const h = hry[0];
-    document.getElementById('novinka').innerHTML = `<a class="karta" href="${odkaz(h)}" style="width:100%;padding:18px;gap:16px">
-      <div class="dlazdice" style="background:${esc(h.barva)};aspect-ratio:16/10"><span class="odznak">Nová hra</span>${obrazek(h)}</div>
-      <div style="display:flex;align-items:center;justify-content:space-between;gap:16px;padding:0 4px 4px">
-        <div><h3 style="font-size:28px">${esc(h.nazev)}</h3><p style="display:block">${esc(h.popis)}</p></div>
-        <span class="btn hrat">Hrát</span></div></a>`;
   }
 
   // Náhodná hra
@@ -128,5 +108,6 @@
   vykresli();
 })();
 </script>
+<script src="instalace.js"></script>
 </body>
 </html>
