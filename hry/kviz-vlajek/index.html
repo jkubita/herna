@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kvíz vlajek států</title>
+<style>
+  :root {
+    --bg1: #4f46e5; --bg2: #9333ea;
+    --card: #ffffff; --text: #1e1b3a; --muted: #6b6a85;
+    --accent: #6366f1; --accent-2: #8b5cf6;
+    --option: #f3f2ff; --option-border: #dcdaf7; --option-hover: #e8e6ff;
+    --frame: #eceaf9;
+    --good: #16a34a; --good-bg: #dcfce7;
+    --bad: #dc2626; --bad-bg: #fee2e2;
+    --shadow: 0 20px 50px rgba(30, 27, 58, .28);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg1: #1e1b4b; --bg2: #3b0764;
+      --card: #1f1d33; --text: #f1f0ff; --muted: #a7a5c6;
+      --option: #2a2848; --option-border: #3a3860; --option-hover: #34325a;
+      --frame: #2a2848;
+      --good: #4ade80; --good-bg: #14532d;
+      --bad: #f87171; --bad-bg: #7f1d1d;
+      --shadow: 0 20px 50px rgba(0, 0, 0, .55);
+    }
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    background: linear-gradient(135deg, var(--bg1), var(--bg2));
+    background-attachment: fixed;
+    color: var(--text);
+    min-height: 100vh;
+    display: flex; justify-content: center; align-items: center;
+    padding: 20px;
+  }
+  .app {
+    background: var(--card);
+    border-radius: 24px;
+    padding: 32px;
+    box-shadow: var(--shadow);
+    max-width: 640px; width: 100%;
+  }
+  h1 { font-size: clamp(1.6rem, 5vw, 2.2rem); text-align: center; margin-bottom: 6px; }
+  .subtitle { text-align: center; color: var(--muted); margin-bottom: 22px; }
+  .hidden { display: none !important; }
+
+  button:focus-visible, input:focus-visible { outline: 3px solid var(--accent-2); outline-offset: 3px; }
+
+  /* ---------- Úvod ---------- */
+  .label { text-align: center; font-weight: 700; margin: 6px 0; }
+  .modes { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 18px; }
+  .mode {
+    display: flex; flex-direction: column; gap: 2px; text-align: left;
+    padding: 12px 14px; border-radius: 14px;
+    border: 2px solid var(--option-border); background: var(--option); color: var(--text);
+    cursor: pointer; transition: all .2s ease;
+  }
+  .mode:last-child { grid-column: 1 / -1; }
+  .mode .ico { font-size: 1.4rem; }
+  .mode b { font-size: 1rem; }
+  .mode .d { font-size: .8rem; color: var(--muted); }
+  .mode:hover { background: var(--option-hover); }
+  .mode[aria-pressed="true"] {
+    border-color: var(--accent); background: var(--option-hover);
+    box-shadow: 0 0 0 3px rgba(99, 102, 241, .25);
+  }
+  @media (max-width: 480px) { .modes { grid-template-columns: 1fr; } }
+
+  .segmented { display: flex; gap: 8px; justify-content: center; margin: 10px 0 8px; }
+  .segmented button {
+    flex: 1; max-width: 120px; padding: 12px 0; border-radius: 14px;
+    border: 2px solid var(--option-border); background: var(--option); color: var(--text);
+    font-size: 1rem; font-weight: 700; cursor: pointer; transition: all .2s ease;
+  }
+  .segmented button:hover { background: var(--option-hover); }
+  .segmented button[aria-pressed="true"] {
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    border-color: transparent; color: #fff;
+  }
+  .best { text-align: center; color: var(--muted); font-size: .95rem; margin: 8px 0 20px; min-height: 1.4em; }
+
+  .primary-btn {
+    display: block; width: 100%; padding: 16px; border: none; border-radius: 16px;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    color: #fff; font-size: 1.1rem; font-weight: 700; cursor: pointer;
+    box-shadow: 0 8px 20px rgba(99, 102, 241, .35);
+    transition: transform .15s ease, box-shadow .15s ease;
+  }
+  .primary-btn:hover { transform: translateY(-2px); box-shadow: 0 12px 26px rgba(99, 102, 241, .45); }
+  .primary-btn:active { transform: translateY(0); }
+  .secondary-btn {
+    padding: 14px 18px; border-radius: 14px; border: 2px solid var(--option-border);
+    background: var(--option); color: var(--text); font-weight: 700; font-size: 1rem; cursor: pointer;
+  }
+  .secondary-btn:hover { background: var(--option-hover); }
+
+  /* ---------- Hra ---------- */
+  .stats { display: flex; gap: 8px; margin-bottom: 14px; font-weight: 700; font-size: .95rem; }
+  .stat {
+    flex: 1; text-align: center; padding: 10px 6px; border-radius: 12px;
+    background: var(--option); border: 1px solid var(--option-border);
+  }
+  .stat small { display: block; font-weight: 500; color: var(--muted); font-size: .75rem; margin-bottom: 2px; }
+
+  .progress { height: 8px; background: var(--option); border-radius: 999px; overflow: hidden; margin-bottom: 18px; }
+  .progress-fill {
+    height: 100%; width: 0; border-radius: 999px;
+    background: linear-gradient(90deg, var(--accent), var(--accent-2));
+    transition: width .35s ease;
+  }
+  .timer { height: 6px; background: var(--option); border-radius: 999px; overflow: hidden; margin: -6px 0 16px; }
+  .timer-fill {
+    height: 100%; width: 100%;
+    background: linear-gradient(90deg, #f59e0b, #ef4444);
+    transition: width .1s linear;
+  }
+
+  .flag-frame { background: var(--frame); border-radius: 16px; padding: 14px; margin-bottom: 20px; }
+  .flag {
+    display: block; width: 100%; height: auto; aspect-ratio: 3 / 2;
+    border-radius: 8px; box-shadow: 0 6px 18px rgba(0, 0, 0, .25);
+  }
+  .prompt-name { font-size: clamp(1.6rem, 6vw, 2.4rem); font-weight: 800; text-align: center; padding: 36px 8px; }
+
+  .options { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media (max-width: 480px) { .app { padding: 22px 16px; } .options { grid-template-columns: 1fr; } }
+
+  .option {
+    position: relative; display: flex; align-items: center; gap: 10px;
+    padding: 14px 16px; background: var(--option); color: var(--text);
+    border: 2px solid var(--option-border); border-radius: 14px;
+    font-size: 1rem; font-weight: 600; text-align: left; cursor: pointer;
+    transition: all .2s ease;
+  }
+  .option .key {
+    flex: none; width: 26px; height: 26px; border-radius: 8px;
+    background: var(--card); border: 1px solid var(--option-border);
+    display: grid; place-items: center; font-size: .8rem; color: var(--muted);
+  }
+  .option:hover:not(:disabled) { background: var(--option-hover); transform: translateY(-2px); }
+  .option:disabled { cursor: default; }
+  .option:disabled:not(.correct):not(.wrong) { opacity: .5; }
+  .option.correct { background: var(--good-bg); border-color: var(--good); animation: pulse .45s ease; }
+  .option.wrong { background: var(--bad-bg); border-color: var(--bad); animation: shake .45s ease; }
+  @keyframes pulse { 50% { transform: scale(1.04); } }
+  @keyframes shake { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+
+  /* možnosti ve tvaru vlajek (režim Obráceně) */
+  .options.flags { grid-template-columns: 1fr 1fr; }
+  .options.flags .option { flex-direction: column; padding: 10px; }
+  .options.flags .option svg {
+    width: 100%; height: auto; aspect-ratio: 3 / 2; border-radius: 6px;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, .25);
+  }
+  .options.flags .key { position: absolute; top: 14px; left: 14px; z-index: 1; }
+
+  /* psaní */
+  .typing { display: flex; gap: 10px; flex-wrap: wrap; }
+  .typing input {
+    flex: 1; min-width: 180px; padding: 14px 16px; border-radius: 14px;
+    border: 2px solid var(--option-border); background: var(--option); color: var(--text); font-size: 1rem;
+  }
+  .typing .primary-btn { width: auto; padding: 14px 22px; }
+
+  .feedback { min-height: 1.6em; margin: 16px 0 4px; text-align: center; font-weight: 700; }
+  .feedback.good { color: var(--good); }
+  .feedback.bad { color: var(--bad); }
+  #next-btn { margin-top: 10px; }
+
+  /* ---------- Výsledky ---------- */
+  .result { text-align: center; }
+  .final-score {
+    font-size: 3.4rem; font-weight: 800; margin: 8px 0;
+    background: linear-gradient(135deg, var(--accent), #ec4899);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .result-message { color: var(--muted); margin-bottom: 8px; }
+  .new-record { color: var(--good); font-weight: 700; margin-bottom: 8px; }
+  .mistakes { text-align: left; margin: 20px 0; display: grid; gap: 10px; }
+  .mistakes h2 { font-size: 1.05rem; text-align: center; margin-bottom: 4px; }
+  .mistake {
+    display: flex; align-items: center; gap: 12px; padding: 10px; border-radius: 12px;
+    background: var(--option); border: 1px solid var(--option-border); font-size: .92rem;
+  }
+  .mini { flex: none; width: 66px; height: 44px; border-radius: 4px; box-shadow: 0 2px 6px rgba(0, 0, 0, .25); }
+  .mistake .right { color: var(--good); font-weight: 700; }
+  .mistake .yours { color: var(--muted); }
+
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<main class="app">
+  <h1>🏳️ Kvíz vlajek států</h1>
+
+  <!-- Úvodní obrazovka -->
+  <section id="start-screen">
+    <p class="subtitle">Poznáte státy podle jejich vlajek?</p>
+    <p class="label">Herní režim</p>
+    <div class="modes" id="mode-picker"></div>
+
+    <div id="count-wrap">
+      <p class="label">Počet otázek</p>
+      <div class="segmented" id="count-picker">
+        <button type="button" data-count="5" aria-pressed="false">5</button>
+        <button type="button" data-count="10" aria-pressed="true">10</button>
+        <button type="button" data-count="15" aria-pressed="false">15</button>
+      </div>
+    </div>
+
+    <p class="best" id="best-label"></p>
+    <button type="button" class="primary-btn" id="start-btn">Začít hru</button>
+  </section>
+
+  <!-- Hra -->
+  <section id="game-screen" class="hidden">
+    <div class="stats">
+      <div class="stat"><small>Otázka</small><span id="question-num">1</span>/<span id="question-total">10</span></div>
+      <div class="stat"><small>Skóre</small><span id="score">0</span></div>
+      <div class="stat"><small>Série</small>🔥 <span id="streak">0</span></div>
+      <div class="stat hidden" id="lives-stat"><small>Životy</small><span id="lives"></span></div>
+    </div>
+
+    <div class="progress" role="progressbar" aria-label="Postup kvízem">
+      <div class="progress-fill" id="progress"></div>
+    </div>
+    <div class="timer hidden" id="timer" aria-hidden="true"><div class="timer-fill" id="timer-fill"></div></div>
+
+    <div class="flag-frame">
+      <svg class="flag" id="flag" viewBox="0 0 300 200" role="img" aria-label="Vlajka, kterou máte poznat"></svg>
+      <div class="prompt-name hidden" id="prompt-name"></div>
+    </div>
+
+    <div class="options" id="options"></div>
+
+    <form class="typing hidden" id="typing-box" autocomplete="off">
+      <input id="answer-input" type="text" placeholder="Napište název státu…" aria-label="Název státu" spellcheck="false" autocapitalize="off">
+      <button type="submit" class="primary-btn" id="submit-btn">Potvrdit</button>
+      <button type="button" class="secondary-btn" id="skip-btn">Nevím</button>
+    </form>
+
+    <p class="feedback" id="feedback" aria-live="polite"></p>
+    <button type="button" class="primary-btn hidden" id="next-btn">Další otázka</button>
+  </section>
+
+  <!-- Výsledky -->
+  <section id="result-screen" class="result hidden">
+    <h2 style="font-size:1.6rem;">🎉 Kvíz dokončen!</h2>
+    <p class="result-message" id="mode-label"></p>
+    <div class="final-score" id="final-score">0/10</div>
+    <p class="result-message" id="result-message"></p>
+    <p class="new-record hidden" id="new-record">🏆 Nový osobní rekord!</p>
+    <p class="result-message" id="best-streak"></p>
+    <div class="mistakes hidden" id="mistakes"></div>
+    <button type="button" class="primary-btn" id="restart-btn">Zpět na začátek</button>
+  </section>
+</main>
+
+<script>
+  // ---------- Data: vlajky (viewBox 300x200) ----------
+  const FLAGS = [
+    { country: "Česká republika", svg: `<rect width="300" height="200" fill="#fff"/><rect y="100" width="300" height="100" fill="#d7141a"/><polygon points="0,0 0,200 150,100" fill="#11457e"/>` },
+    { country: "Německo", svg: `<rect width="300" height="67" fill="#000"/><rect y="66.7" width="300" height="66.7" fill="#d00"/><rect y="133.3" width="300" height="66.7" fill="#ffce00"/>` },
+    { country: "Francie", svg: `<rect width="100" height="200" fill="#0055a4"/><rect x="100" width="100" height="200" fill="#fff"/><rect x="200" width="100" height="200" fill="#ef4135"/>` },
+    { country: "Itálie", svg: `<rect width="100" height="200" fill="#009246"/><rect x="100" width="100" height="200" fill="#fff"/><rect x="200" width="100" height="200" fill="#ce2b37"/>` },
+    { country: "Španělsko", svg: `<rect width="300" height="50" fill="#aa151b"/><rect y="50" width="300" height="100" fill="#f1bf00"/><rect y="150" width="300" height="50" fill="#aa151b"/>` },
+    { country: "Polsko", svg: `<rect width="300" height="100" fill="#fff"/><rect y="100" width="300" height="100" fill="#dc143c"/>` },
+    { country: "Nizozemsko", svg: `<rect width="300" height="67" fill="#ae1c28"/><rect y="66.7" width="300" height="66.7" fill="#fff"/><rect y="133.3" width="300" height="66.7" fill="#21468b"/>` },
+    { country: "Belgie", svg: `<rect width="100" height="200" fill="#000"/><rect x="100" width="100" height="200" fill="#fdda24"/><rect x="200" width="100" height="200" fill="#ef3340"/>` },
+    { country: "Rakousko", svg: `<rect width="300" height="67" fill="#ed2939"/><rect y="66.7" width="300" height="66.7" fill="#fff"/><rect y="133.3" width="300" height="66.7" fill="#ed2939"/>` },
+    { country: "Švýcarsko", svg: `<rect x="50" width="200" height="200" fill="#da291c"/><rect x="131.25" y="37.5" width="37.5" height="125" fill="#fff"/><rect x="87.5" y="81.25" width="125" height="37.5" fill="#fff"/>` },
+    { country: "Portugalsko", svg: `<rect width="120" height="200" fill="#046a38"/><rect x="120" width="180" height="200" fill="#da291c"/><circle cx="120" cy="100" r="34" fill="#ffe000"/><path d="M104 80h32v28q0 18-16 24-16-6-16-24z" fill="#da291c" stroke="#fff" stroke-width="3"/><rect x="112" y="92" width="16" height="16" fill="#fff"/>` },
+    { country: "Řecko", svg: `<rect width="300" height="200" fill="#0d5eaf"/><g fill="#fff"><rect y="22.2" width="300" height="22.2"/><rect y="66.7" width="300" height="22.2"/><rect y="111.1" width="300" height="22.2"/><rect y="155.6" width="300" height="22.2"/></g><rect width="111.1" height="111.1" fill="#0d5eaf"/><rect x="44.4" width="22.2" height="111.1" fill="#fff"/><rect y="44.4" width="111.1" height="22.2" fill="#fff"/>` },
+    { country: "Slovensko", svg: `<rect width="300" height="67" fill="#fff"/><rect y="66.7" width="300" height="66.7" fill="#0b4ea2"/><rect y="133.3" width="300" height="66.7" fill="#ee1c25"/><path d="M60 45h50v45q0 32-25 44-25-12-25-44z" fill="#ee1c25" stroke="#fff" stroke-width="3"/><rect x="82" y="58" width="6" height="52" fill="#fff"/><rect x="70" y="68" width="30" height="6" fill="#fff"/><rect x="73" y="84" width="24" height="6" fill="#fff"/><path d="M63 112q10-18 22-4 12-14 22 4-4 12-22 20-18-8-22-20z" fill="#0b4ea2"/>` },
+    { country: "Maďarsko", svg: `<rect width="300" height="67" fill="#cd2a3e"/><rect y="66.7" width="300" height="66.7" fill="#fff"/><rect y="133.3" width="300" height="66.7" fill="#436f4d"/>` },
+    { country: "Švédsko", svg: `<rect width="300" height="200" fill="#006aa7"/><rect x="93.75" width="37.5" height="200" fill="#fecc02"/><rect y="80" width="300" height="40" fill="#fecc02"/>` },
+    { country: "Velká Británie", svg: `<rect width="300" height="200" fill="#012169"/><path d="M0 0L300 200M300 0L0 200" stroke="#fff" stroke-width="40"/><path d="M0 0L300 200M300 0L0 200" stroke="#c8102e" stroke-width="14"/><path d="M150 0V200M0 100H300" stroke="#fff" stroke-width="60"/><path d="M150 0V200M0 100H300" stroke="#c8102e" stroke-width="36"/>` },
+    { country: "Irsko", svg: `<rect width="100" height="200" fill="#169b62"/><rect x="100" width="100" height="200" fill="#fff"/><rect x="200" width="100" height="200" fill="#ff883e"/>` },
+    { country: "Ukrajina", svg: `<rect width="300" height="100" fill="#0057b7"/><rect y="100" width="300" height="100" fill="#ffd700"/>` },
+    { country: "Dánsko", svg: `<rect width="300" height="200" fill="#c8102e"/><rect x="97" width="32" height="200" fill="#fff"/><rect y="85.7" width="300" height="28.6" fill="#fff"/>` },
+    { country: "Norsko", svg: `<rect width="300" height="200" fill="#ba0c2f"/><rect x="81.8" width="54.6" height="200" fill="#fff"/><rect y="75" width="300" height="50" fill="#fff"/><rect x="95.5" width="27.3" height="200" fill="#00205b"/><rect y="87.5" width="300" height="25" fill="#00205b"/>` },
+    { country: "Finsko", svg: `<rect width="300" height="200" fill="#fff"/><rect x="83.3" width="50" height="200" fill="#003580"/><rect y="72.7" width="300" height="54.6" fill="#003580"/>` },
+    { country: "Island", svg: `<rect width="300" height="200" fill="#02529c"/><rect x="84" width="48" height="200" fill="#fff"/><rect y="77.8" width="300" height="44.4" fill="#fff"/><rect x="96" width="24" height="200" fill="#dc1e35"/><rect y="88.9" width="300" height="22.2" fill="#dc1e35"/>` },
+    { country: "Japonsko", svg: `<rect width="300" height="200" fill="#fff"/><circle cx="150" cy="100" r="60" fill="#bc002d"/>` },
+    { country: "Rumunsko", svg: `<rect width="100" height="200" fill="#002b7f"/><rect x="100" width="100" height="200" fill="#fcd116"/><rect x="200" width="100" height="200" fill="#ce1126"/>` },
+    { country: "Bulharsko", svg: `<rect width="300" height="67" fill="#fff"/><rect y="66.7" width="300" height="66.7" fill="#00966e"/><rect y="133.3" width="300" height="66.7" fill="#d62612"/>` },
+    { country: "Estonsko", svg: `<rect width="300" height="67" fill="#0072ce"/><rect y="66.7" width="300" height="66.7" fill="#000"/><rect y="133.3" width="300" height="66.7" fill="#fff"/>` },
+    { country: "Litva", svg: `<rect width="300" height="67" fill="#fdb913"/><rect y="66.7" width="300" height="66.7" fill="#006a44"/><rect y="133.3" width="300" height="66.7" fill="#c1272d"/>` },
+    { country: "Lotyšsko", svg: `<rect width="300" height="200" fill="#9e3039"/><rect y="80" width="300" height="40" fill="#fff"/>` },
+    { country: "Lucembursko", svg: `<rect width="300" height="67" fill="#ed2939"/><rect y="66.7" width="300" height="66.7" fill="#fff"/><rect y="133.3" width="300" height="66.7" fill="#00a1de"/>` }
+  ];
+
+  // Alternativní názvy přijímané v režimu Psaní
+  const ALIASES = {
+    "Česká republika": ["Česko"],
+    "Velká Británie": ["Británie", "UK", "Spojené království", "Anglie"],
+    "Nizozemsko": ["Holandsko"]
+  };
+
+  const MODES = {
+    classic:  { icon: "🎯", title: "Klasika",  desc: "Podle vlajky vyberte stát" },
+    reverse:  { icon: "🔄", title: "Obráceně", desc: "Podle názvu vyberte vlajku" },
+    timed:    { icon: "⏱️", title: "Na čas",   desc: "10 sekund na odpověď" },
+    typing:   { icon: "⌨️", title: "Psaní",    desc: "Název státu napíšete sami" },
+    survival: { icon: "❤️", title: "Přežití",  desc: "3 životy, všechny vlajky v řadě" }
+  };
+
+  const OPTIONS_PER_QUESTION = 4;
+  const TIME_LIMIT = 10;   // sekundy (režim Na čas)
+  const MAX_LIVES = 3;     // režim Přežití
+
+  const $ = (id) => document.getElementById(id);
+  const el = {
+    start: $("start-screen"), game: $("game-screen"), result: $("result-screen"),
+    modePicker: $("mode-picker"), countWrap: $("count-wrap"), picker: $("count-picker"),
+    bestLabel: $("best-label"), startBtn: $("start-btn"),
+    qNum: $("question-num"), qTotal: $("question-total"), score: $("score"), streak: $("streak"),
+    livesStat: $("lives-stat"), lives: $("lives"),
+    progress: $("progress"), timer: $("timer"), timerFill: $("timer-fill"),
+    flag: $("flag"), promptName: $("prompt-name"), options: $("options"),
+    typing: $("typing-box"), answer: $("answer-input"), skip: $("skip-btn"), submit: $("submit-btn"),
+    feedback: $("feedback"), next: $("next-btn"),
+    modeLabel: $("mode-label"), finalScore: $("final-score"), message: $("result-message"),
+    record: $("new-record"), bestStreak: $("best-streak"), mistakes: $("mistakes"), restart: $("restart-btn")
+  };
+
+  let mode = "classic";
+  let total = 10;
+  let questions = [], index = 0, score = 0, streak = 0, bestStreak = 0, lives = MAX_LIVES;
+  let answered = false, mistakes = [];
+  let timerId = null, timeLeft = 0;
+
+  // ---------- Pomocné funkce ----------
+  function shuffle(array) {
+    const a = [...array];
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  }
+
+  // Bez diakritiky, malá písmena, bez interpunkce
+  function norm(s) {
+    return s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase()
+      .replace(/[^a-z0-9 ]/g, "").replace(/\s+/g, " ").trim();
+  }
+
+  function lev(a, b) {
+    const m = a.length, n = b.length;
+    const d = Array.from({ length: m + 1 }, (_, i) => [i, ...Array(n).fill(0)]);
+    for (let j = 1; j <= n; j++) d[0][j] = j;
+    for (let i = 1; i <= m; i++)
+      for (let j = 1; j <= n; j++)
+        d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    return d[m][n];
+  }
+
+  const effectiveTotal = () => (mode === "survival" ? FLAGS.length : total);
+  const bestKey = () => `flagQuizBest_${mode}_${effectiveTotal()}`;
+
+  function loadBest() {
+    try { return Number(localStorage.getItem(bestKey())) || 0; } catch { return 0; }
+  }
+  function saveBest(value) {
+    try { localStorage.setItem(bestKey(), String(value)); } catch {}
+  }
+
+  function stopTimer() { clearInterval(timerId); timerId = null; }
+
+  function showScreen(name) {
+    if (name !== "game") stopTimer();
+    el.start.classList.toggle("hidden", name !== "start");
+    el.game.classList.toggle("hidden", name !== "game");
+    el.result.classList.toggle("hidden", name !== "result");
+  }
+
+  // ---------- Úvodní obrazovka ----------
+  function renderModes() {
+    el.modePicker.innerHTML = "";
+    Object.entries(MODES).forEach(([key, m]) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "mode";
+      b.dataset.mode = key;
+      b.setAttribute("aria-pressed", String(key === mode));
+      b.innerHTML = `<span class="ico">${m.icon}</span><b>${m.title}</b><span class="d">${m.desc}</span>`;
+      el.modePicker.appendChild(b);
+    });
+  }
+
+  function updateStart() {
+    el.countWrap.classList.toggle("hidden", mode === "survival");
+    const best = loadBest();
+    el.bestLabel.textContent = best ? `Nejlepší výsledek: ${best}/${effectiveTotal()}` : "";
+  }
+
+  // ---------- Příprava kvízu ----------
+  function buildQuiz() {
+    const picked = shuffle(FLAGS).slice(0, effectiveTotal()); // každá vlajka max. jednou
+    return picked.map((correct) => {
+      const wrong = shuffle(FLAGS.filter((f) => f.country !== correct.country)).slice(0, OPTIONS_PER_QUESTION - 1);
+      return { flag: correct, options: shuffle([correct, ...wrong]) };
+    });
+  }
+
+  function startGame() {
+    questions = buildQuiz();
+    index = 0; score = 0; streak = 0; bestStreak = 0; lives = MAX_LIVES; mistakes = [];
+    el.qTotal.textContent = effectiveTotal();
+    el.livesStat.classList.toggle("hidden", mode !== "survival");
+    showScreen("game");
+    showQuestion();
+  }
+
+  function renderLives() {
+    el.lives.textContent = "❤️".repeat(lives) + "🖤".repeat(MAX_LIVES - lives);
+  }
+
+  function updateStats() {
+    el.score.textContent = score;
+    el.streak.textContent = streak;
+    if (mode === "survival") renderLives();
+  }
+
+  // ---------- Otázka ----------
+  function showQuestion() {
+    const q = questions[index];
+    const n = effectiveTotal();
+    answered = false;
+
+    el.qNum.textContent = index + 1;
+    updateStats();
+    el.progress.style.width = `${(index / n) * 100}%`;
+    el.feedback.textContent = "";
+    el.feedback.className = "feedback";
+    el.next.classList.add("hidden");
+    el.options.innerHTML = "";
+    el.options.classList.remove("flags");
+
+    // zadání
+    const reverse = mode === "reverse";
+    el.flag.classList.toggle("hidden", reverse);
+    el.promptName.classList.toggle("hidden", !reverse);
+    if (reverse) el.promptName.textContent = q.flag.country;
+    else el.flag.innerHTML = q.flag.svg;
+
+    // odpovědi
+    const typing = mode === "typing";
+    el.options.classList.toggle("hidden", typing);
+    el.typing.classList.toggle("hidden", !typing);
+
+    if (typing) {
+      el.answer.value = "";
+      el.answer.disabled = false;
+      el.submit.disabled = false;
+      el.skip.disabled = false;
+      el.answer.focus();
+    } else {
+      if (reverse) el.options.classList.add("flags");
+      q.options.forEach((opt, i) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "option";
+        btn.dataset.country = opt.country;
+        btn.innerHTML = reverse
+          ? `<span class="key">${i + 1}</span><svg viewBox="0 0 300 200" role="img" aria-label="Možnost ${i + 1}">${opt.svg}</svg>`
+          : `<span class="key">${i + 1}</span><span>${esc(opt.country)}</span>`;
+        btn.addEventListener("click", () => finishQuestion(opt.country === q.flag.country, opt.country));
+        el.options.appendChild(btn);
+      });
+    }
+
+    // časovač
+    const timed = mode === "timed";
+    el.timer.classList.toggle("hidden", !timed);
+    if (timed) startTimer();
+  }
+
+  function startTimer() {
+    stopTimer();
+    timeLeft = TIME_LIMIT * 1000;
+    el.timerFill.style.width = "100%";
+    timerId = setInterval(() => {
+      timeLeft -= 100;
+      el.timerFill.style.width = `${Math.max(0, (timeLeft / (TIME_LIMIT * 1000)) * 100)}%`;
+      if (timeLeft <= 0) finishQuestion(false, "Čas vypršel");
+    }, 100);
+  }
+
+  function checkTyped(value) {
+    const country = questions[index].flag.country;
+    const n = norm(value);
+    const targets = [country, ...(ALIASES[country] || [])].map(norm);
+    const ok = targets.some((t) => n === t || (t.length >= 7 && lev(n, t) <= 1));
+    finishQuestion(ok, value);
+  }
+
+  function finishQuestion(isCorrect, given) {
+    if (answered) return;
+    answered = true;
+    stopTimer();
+
+    const q = questions[index];
+    const correct = q.flag.country;
+
+    if (mode === "typing") {
+      el.answer.disabled = true;
+      el.submit.disabled = true;
+      el.skip.disabled = true;
+    } else {
+      document.querySelectorAll(".option").forEach((btn) => {
+        btn.disabled = true;
+        if (btn.dataset.country === correct) btn.classList.add("correct");
+        else if (btn.dataset.country === given && !isCorrect) btn.classList.add("wrong");
+      });
+    }
+
+    if (isCorrect) {
+      score++; streak++;
+      bestStreak = Math.max(bestStreak, streak);
+      el.feedback.textContent = streak >= 3 ? `Správně! 🔥 Série ${streak}` : "Správně! ✅";
+      el.feedback.classList.add("good");
+    } else {
+      streak = 0;
+      if (mode === "survival") lives--;
+      mistakes.push({ flag: q.flag, answer: given });
+      el.feedback.textContent = `Bohužel. Správně: ${correct}`;
+      el.feedback.classList.add("bad");
+    }
+
+    updateStats();
+    el.progress.style.width = `${((index + 1) / effectiveTotal()) * 100}%`;
+
+    const last = index + 1 >= effectiveTotal() || (mode === "survival" && lives <= 0);
+    el.next.textContent = last ? "Zobrazit výsledek" : "Další otázka";
+    el.next.classList.remove("hidden");
+    el.next.focus();
+  }
+
+  function nextQuestion() {
+    index++;
+    if (index >= effectiveTotal() || (mode === "survival" && lives <= 0)) showResults();
+    else showQuestion();
+  }
+
+  // ---------- Výsledky ----------
+  function showResults() {
+    showScreen("result");
+    const n = effectiveTotal();
+    el.modeLabel.textContent = `Režim: ${MODES[mode].icon} ${MODES[mode].title}`;
+    el.finalScore.textContent = `${score}/${n}`;
+
+    const ratio = score / n;
+    let msg;
+    if (ratio === 1) msg = "Perfektní! Jste skutečný expert na vlajky! 🏆";
+    else if (ratio >= 0.8) msg = "Výborně! Máte skvělé znalosti vlajek! 🎯";
+    else if (ratio >= 0.6) msg = "Dobře! Solidní základ, ale je kam růst. 👍";
+    else if (ratio >= 0.4) msg = "Slušný začátek. Zkuste to znovu! 📚";
+    else msg = "Nevadí, každý začíná někde. Zkuste to znovu! 💪";
+    el.message.textContent = msg;
+    el.bestStreak.textContent = `Nejdelší série: ${bestStreak}`;
+
+    const previousBest = loadBest();
+    const isRecord = score > previousBest && score > 0;
+    if (isRecord) saveBest(score);
+    el.record.classList.toggle("hidden", !isRecord);
+
+    el.mistakes.innerHTML = "";
+    if (mistakes.length) {
+      el.mistakes.classList.remove("hidden");
+      el.mistakes.innerHTML = `<h2>Co vám uteklo</h2>` + mistakes.map((m) => `
+        <div class="mistake">
+          <svg class="mini" viewBox="0 0 300 200" aria-hidden="true">${m.flag.svg}</svg>
+          <div>
+            <div class="right">${esc(m.flag.country)}</div>
+            <div class="yours">Vaše odpověď: ${esc(m.answer)}</div>
+          </div>
+        </div>`).join("");
+    } else {
+      el.mistakes.classList.add("hidden");
+    }
+  }
+
+  // ---------- Události ----------
+  el.modePicker.addEventListener("click", (e) => {
+    const btn = e.target.closest("button[data-mode]");
+    if (!btn) return;
+    mode = btn.dataset.mode;
+    el.modePicker.querySelectorAll(".mode").forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
+    updateStart();
+  });
+
+  el.picker.addEventListener("click", (e) => {
+    const btn = e.target.closest("button[data-count]");
+    if (!btn) return;
+    total = Number(btn.dataset.count);
+    el.picker.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
+    updateStart();
+  });
+
+  el.startBtn.addEventListener("click", startGame);
+  el.next.addEventListener("click", nextQuestion);
+  el.restart.addEventListener("click", () => { updateStart(); showScreen("start"); });
+
+  el.typing.addEventListener("submit", (e) => {
+    e.preventDefault();
+    if (answered) return;
+    const value = el.answer.value.trim();
+    if (value) checkTyped(value);
+  });
+  el.skip.addEventListener("click", () => finishQuestion(false, "(nevím)"));
+
+  // Klávesy 1–4 vybírají odpověď (mimo režim Psaní)
+  document.addEventListener("keydown", (e) => {
+    if (el.game.classList.contains("hidden") || answered || mode === "typing") return;
+    const n = Number(e.key);
+    if (n >= 1 && n <= OPTIONS_PER_QUESTION) {
+      const btn = el.options.children[n - 1];
+      if (btn) btn.click();
+    }
+  });
+
+  renderModes();
+  updateStart();
+</script>
+</body>
+</html>

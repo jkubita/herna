@@ -1,5 +1,118 @@
 [
   {
+    "id": "penaltovy-souboj",
+    "nazev": "Penaltový souboj",
+    "popis": "Pět penalt střílíš ty, pak se postavíš do brány.",
+    "stitky": [
+      "Sportovní",
+      "Na mobil"
+    ],
+    "barva": "#D9F2E6",
+    "pridano": "2026-12-13",
+    "jakHrat": "Nejdřív pětkrát střílíš na brankáře, kterého ovládá počítač. Potom se vystřídáte a chytáš ty. Pod hřištěm si nastavíš jméno, dres a obtížnost.",
+    "ovladani": [
+      "Klepni do brány, kam chceš vystřelit",
+      "Při chytání klepni, kam se brankář vrhne"
+    ]
+  },
+  {
+    "id": "arrows",
+    "nazev": "Arrows",
+    "popis": "Vyčisti desku od šipek a nenaraz.",
+    "stitky": [
+      "Logické",
+      "Na mobil"
+    ],
+    "barva": "#FFE0EA",
+    "pridano": "2026-12-13",
+    "jakHrat": "Klepni na šipku a ta vyjede z desky směrem, kam míří – ale jen když jí v cestě nic nestojí. Narazí-li do jiné šipky, přijdeš o život. Máš tři životy a úrovně jsou čím dál těžší.",
+    "ovladani": [
+      "Klikni nebo ťukni na šipku",
+      "H – nápověda, R – znovu"
+    ]
+  },
+  {
+    "id": "kviz-vlajek",
+    "nazev": "Kvíz vlajek",
+    "popis": "Poznáš státy podle vlajek? Pět herních režimů.",
+    "stitky": [
+      "Kvízy",
+      "Na mobil"
+    ],
+    "barva": "#DCE4FF",
+    "pridano": "2026-12-13",
+    "jakHrat": "Vyber režim (klasika, obráceně, na čas, psaní nebo přežití) a počet otázek. Ke každé vlajce vyber správný stát.",
+    "ovladani": [
+      "Klikni nebo ťukni na odpověď",
+      "Klávesy 1–4 vybírají odpověď"
+    ]
+  },
+  {
+    "id": "hard-flag-quiz",
+    "nazev": "Hard Flag Quiz",
+    "popis": "Těžké vlajky malých států a území. V angličtině.",
+    "stitky": [
+      "Kvízy",
+      "Anglicky"
+    ],
+    "barva": "#FFF1C2",
+    "pridano": "2026-12-13",
+    "jakHrat": "Vlajka se zobrazí nahoře, vyber správnou zemi ze čtyř možností. Režim Easy má 10 vlajek, Hard 20. Vlajky se kreslí jako emoji – na počítači s Windows se místo nich ukážou jen písmena, na mobilu a Macu fungují.",
+    "ovladani": [
+      "Klikni nebo ťukni na odpověď"
+    ]
+  },
+  {
+    "id": "ironveil",
+    "nazev": "Ironveil 2189",
+    "popis": "Akční střílečka ve vesmíru: ubraň stanici s týmem. V angličtině.",
+    "stitky": [
+      "Akční",
+      "Anglicky"
+    ],
+    "barva": "#E3E6F0",
+    "pridano": "2026-12-13",
+    "jakHrat": "Bráníš orbitální stanici proti vlnám nepřátel, každá pátá vlna přinese velkého bosse. Plň mise, sbírej kredity a kupuj zbraně a vylepšení.",
+    "ovladani": [
+      "W A S D – pohyb, myš – míření a střelba",
+      "Mezerník – úskok, G nebo pravé tlačítko – EMP",
+      "Na mobilu: levý palec pohyb, pravý palec míření"
+    ]
+  },
+  {
+    "id": "cloudline-pilot",
+    "nazev": "Cloudline Pilot",
+    "popis": "Vzlétni, proleť kruhy a přistaň. Kupuj lepší letadla. V angličtině.",
+    "stitky": [
+      "Akční",
+      "Na mobil",
+      "Anglicky"
+    ],
+    "barva": "#DCEFFF",
+    "pridano": "2026-12-13",
+    "jakHrat": "Rozjeď se, při 60 uzlech zvedni nos a vzlétni. Prolétej kruhy, přistávej na drahách kvůli palivu a zvládej nouzové situace. Za vydělané peníze si v hangáru kupuješ nová letadla.",
+    "ovladani": [
+      "Šipky nebo W/S – nos nahoru a dolů",
+      "Shift/E a Ctrl/Q – plyn, mezerník – brzda",
+      "Na mobilu tlačítka ▲ ▼, páka plynu a BRAKE"
+    ]
+  },
+  {
+    "id": "probable-cause",
+    "nazev": "Probable Cause",
+    "popis": "Vyšetřuj letecké nehody a najdi jejich příčinu. V angličtině.",
+    "stitky": [
+      "Logické",
+      "Anglicky"
+    ],
+    "barva": "#F0E6DA",
+    "pridano": "2026-12-13",
+    "jakHrat": "Jsi hlavní vyšetřovatel. Na každý případ máš jen pár dní, takže si musíš vybrat, které stopy prozkoumáš: data z letu, záznam z kokpitu, trosky nebo svědky. Nakonec podáš zprávu o příčině. Všechny nehody i lidé jsou smyšlení.",
+    "ovladani": [
+      "Klikni nebo ťukni na složky a odpovědi"
+    ]
+  },
+  {
     "id": "had",
     "nazev": "Had",
     "popis": "Sbírej jablka a nenaraz do vlastního ocasu.",

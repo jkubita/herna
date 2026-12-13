@@ -1,0 +1,603 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Probable Cause</title>
+<meta name="claude:search" content="An air crash investigation detective game with seven fictional accidents, witness interviews, wreckage inspection, cockpit sounds and a career mode. The player spends a limited number of days examining flight data, cockpit voice transcripts, wreckage maps and records, then files a finding on the cause and gets a score and debrief.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: an investigator's desk. Case tabs, briefing, exhibit folders that open in place, then the findings form. */
+:root{
+  --bg:#e8ecee; --panel:#fafbfb; --ink:#17222b; --muted:#56656f; --line:#c3ccd2;
+  --recorder:#d9480f; --on-recorder:#fff; --trace:#1f6fb2; --good:#1d7a46; --bad:#b3261e;
+  --display:'Barlow Condensed','Arial Narrow',sans-serif; --body:'Barlow',system-ui,sans-serif; --mono:'IBM Plex Mono',ui-monospace,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#10171d; --panel:#19232b; --ink:#e3eaee; --muted:#93a3ae; --line:#31404b;
+  --recorder:#ff7a3d; --on-recorder:#1a0d05; --trace:#5aa9e6; --good:#5ecb8c; --bad:#ff8a80; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#10171d; --panel:#19232b; --ink:#e3eaee; --muted:#93a3ae; --line:#31404b;
+  --recorder:#ff7a3d; --on-recorder:#1a0d05; --trace:#5aa9e6; --good:#5ecb8c; --bad:#ff8a80; color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--body)}
+main{max-width:760px;margin:0 auto;padding-block:24px 64px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:20px}
+h1,h2,h3{font-family:var(--display);line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:3.2rem;text-transform:uppercase;letter-spacing:.01em}
+h2{font-size:2rem} h3{font-size:1.35rem}
+p{margin:0;max-width:65ch}
+.stripe{height:10px;background:repeating-linear-gradient(-45deg,var(--recorder) 0 14px,transparent 14px 28px)}
+.mono{font-family:var(--mono);font-size:.82rem}
+.muted{color:var(--muted)}
+button{font:inherit;color:inherit;cursor:pointer}
+button:disabled{cursor:not-allowed;opacity:.5}
+:focus-visible{outline:3px solid var(--trace);outline-offset:2px}
+.tabs{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}
+.tab{background:var(--panel);border:1px solid var(--line);border-top:5px solid var(--line);padding:10px;text-align:left;font-family:var(--display);font-size:1.15rem;line-height:1.15;min-width:0}
+.tab[aria-pressed="true"]{border-top-color:var(--recorder)}
+.tab small{display:block;font:400 .72rem var(--mono);color:var(--muted);margin-top:4px}
+.brief{display:flex;flex-direction:column;gap:10px}
+.clock{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);padding:10px 0;display:flex;align-items:center;gap:12px;flex-wrap:wrap;border-bottom:1px solid var(--line)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
+.clock b{font:700 1.5rem var(--display)}
+.pips{display:flex;gap:3px;flex:1;min-width:120px}
+.pips i{height:14px;flex:1;background:var(--recorder)}
+.pips i.spent{background:var(--line)}
+.exhibit{background:var(--panel);border:1px solid var(--line)}
+.exhibit>button{width:100%;display:flex;justify-content:space-between;align-items:center;gap:12px;background:none;border:0;padding:14px;text-align:left}
+.exhibit>button>span:first-child{min-width:0;display:flex;flex-direction:column}
+.exhibit strong{font:600 1.25rem var(--display)}
+.cost{font:500 .8rem var(--mono);white-space:nowrap;border:1px solid currentColor;padding:2px 8px}
+.open .cost{color:var(--muted)}
+.body{border-top:1px dashed var(--line);padding:14px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.cvr{font:400 .84rem/1.5 var(--mono);display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:4px 12px}
+.cvr span:nth-child(3n+1){color:var(--muted)}
+.cvr span:nth-child(3n+2){font-weight:500}
+ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px}
+figure{margin:0;position:relative}
+figcaption{font:600 1.05rem var(--display)}
+svg{display:block;width:100%;height:auto}
+svg text{font:11px var(--mono);fill:var(--muted)}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--panel);font:400 .75rem var(--mono);padding:3px 7px;transform:translateX(-50%);top:22px;white-space:nowrap}
+table{border-collapse:collapse;font:.8rem var(--mono);font-variant-numeric:tabular-nums}
+td,th{border-bottom:1px solid var(--line);padding:2px 14px 2px 0;text-align:right}
+.plan svg text{font-size:18px}
+.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.seg{display:inline-flex;border:1px solid var(--line)}
+.seg button{background:var(--panel);border:0;padding:6px 14px}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--panel)}
+.choices{display:flex;flex-direction:column;gap:6px}
+.choices .plain{align-self:stretch;text-align:left}
+.spot{cursor:pointer}
+.pips i.half{background:linear-gradient(90deg,var(--recorder) 50%,var(--line) 50%)}
+.cvr .on{background:var(--recorder);color:var(--on-recorder)}
+label.sel{flex-direction:column;gap:4px;cursor:default}
+select{font:inherit;width:100%;min-width:0;background:var(--panel);color:var(--ink);border:1px solid var(--line);padding:6px}
+.alarm{border:2px solid var(--bad);padding:12px;display:flex;flex-direction:column;gap:6px}
+.recon{display:flex;flex-direction:column;gap:8px}
+.now{min-height:3.1em;font-weight:600}
+.person{border-left:0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:10px 0;display:flex;flex-direction:column;gap:4px}
+.memorial{text-align:center;border:1px solid var(--ink);padding:24px 16px;display:flex;flex-direction:column;align-items:center;gap:8px}
+.rip{font:700 2.4rem var(--display);letter-spacing:.12em}
+summary{cursor:pointer;color:var(--muted);font-size:.85rem}
+.report{background:var(--panel);border:2px solid var(--ink);padding:18px;display:flex;flex-direction:column;gap:18px}
+fieldset{border:0;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;min-width:0}
+legend{font:700 1.25rem var(--display);padding:0;margin-bottom:8px}
+label{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);padding:9px 11px;cursor:pointer}
+label:has(input:checked){border-color:var(--recorder);box-shadow:inset 0 0 0 1px var(--recorder)}
+input{accent-color:var(--recorder);margin-top:5px;flex:none}
+.primary{background:var(--recorder);color:var(--on-recorder);border:0;padding:12px 20px;font:700 1.25rem var(--display);text-transform:uppercase;letter-spacing:.04em;align-self:flex-start}
+.plain{background:none;border:1px solid var(--line);padding:8px 14px;align-self:flex-start}
+.score{font:700 4.5rem/1 var(--display);color:var(--recorder)}
+.mark{font-weight:600}.ok{color:var(--good)}.no{color:var(--bad)}
+</style>
+
+<main>
+  <header class="brief">
+    <div class="stripe"></div>
+    <h1>Probable Cause</h1>
+    <p>You are the investigator in charge. Each inquiry has a fixed number of days, too few to examine everything. Choose your leads, work out what happened, and file your findings. Not every accident can be explained. All airlines, people and places are fictional.</p>
+  </header>
+  <div class="row" id="bar"></div>
+  <nav class="tabs" id="tabs" aria-label="Case files"></nav>
+  <div id="case"></div>
+</main>
+
+<script>
+const CASES = [
+{
+ id:"c417", tab:"Flight 417", title:"Cormorant Air 417", days:11,
+ meta:"Twin turboprop · 46 aboard · 19 January, 21:52 · approach to Veslholm",
+ brief:"The aircraft was holding at 8,000 ft in cloud, waiting for snow to be cleared from the runway. It dropped off radar and struck a frozen field 14 km short of the airport. A farmer says he heard the engines “coughing” just before impact.",
+ exhibits:[
+  {id:"fdr",t:"Flight data recorder",s:"Last six minutes of the flight",d:3,
+   charts:[
+    {name:"Indicated airspeed",unit:"kt",x:"seconds before impact",min:80,max:200,pts:[[360,178],[300,170],[240,161],[180,150],[120,138],[60,126],[35,119],[20,135],[0,165]]},
+    {name:"Pitch attitude",unit:"°",x:"seconds before impact",min:-30,max:15,pts:[[360,2],[300,3],[240,4],[180,5],[120,7],[60,9],[35,11],[20,-12],[0,-24]]},
+    {name:"Pressure altitude",unit:"ft",x:"seconds before impact",min:0,max:9000,pts:[[360,8000],[240,8000],[120,8000],[60,8000],[35,7950],[20,6400],[0,210]]}],
+   notes:["Autopilot engaged in altitude hold until 34 seconds before impact, then disconnects by itself.","Engine torque steady and symmetrical on both sides until the upset.","At disconnect the aircraft rolls 70° left within three seconds."]},
+  {id:"cvr",t:"Cockpit voice recorder",s:"Crew conversation",d:3,cvr:[
+    ["-5:40","F/O","Bit of white on the wiper post."],["-5:31","CAPT","It's nothing much. Give it time to build, then we'll pop the boots."],["-4:02","CAPT","So are you bidding for the summer roster?"],["-2:15","F/O","Side window's frosting over. Behind the wiper too."],["-2:08","CAPT","We'll be down in ten minutes."],["-1:10","F/O","She feels a bit sluggish. Trim's running."],["-0:34","—","[autopilot disconnect tone]"],["-0:31","CAPT","What the— I've got it. I've got it."],["-0:29","—","[stick shaker]"],["-0:12","F/O","Pull up! Pull!"]]},
+  {id:"met",t:"Weather and pilot reports",s:"Conditions in the hold",d:1,notes:["Temperature at 8,000 ft: −4 °C, in cloud.","Freezing drizzle not forecast.","21:30, another crew at 7,500 ft: “Picking up ice fast, further back on the wing than usual.”","Surface wind light. No thunderstorms."]},
+  {id:"wreck",t:"Wreckage examination",s:"Site survey",d:2,map:{kind:"compact"},notes:["All wingtips, tail surfaces and doors found within 60 m. Nothing separated in flight.","Flat impact with little forward speed.","Both propellers show twisting and chordwise scoring consistent with turning under power.","Flaps and gear retracted."]},
+  {id:"eng",t:"Engine teardown",s:"Both powerplants at the workshop",d:4,notes:["No pre-impact failure found in either engine.","Fuel clean and plentiful. Filters clear.","The left propeller governor, replaced last month, bench-tests within limits."]},
+  {id:"log",t:"Maintenance records",s:"Last 90 days",d:2,notes:["Left propeller governor replaced 12 December after an rpm fluctuation. Test run satisfactory.","One de-ice boot patched in October, inspected and signed off.","No open defects on the day."]},
+  {id:"man",t:"Operating manual and training",s:"What crews were told",d:1,notes:["Minimum speed in icing: 140 kt.","Manual says to activate de-ice boots “when a significant accumulation is observed”.","No instruction to disconnect the autopilot in icing. Simulator training covers stalls in clean air only."]}
+ ],
+ cause:["Engine failure from the recently replaced propeller governor","Loss of control after ice on the wing raised the stall speed","In-flight break-up in turbulence","Fuel starvation during the hold","Pilot incapacitation"], causeA:1,
+ factor:["The autopilot held altitude and hid the loss of performance until it gave up","The runway was not cleared quickly enough","The October boot patch peeled away","Air traffic control assigned the wrong altitude","The first officer flew the approach without authority"], factorA:0,
+ rec:["Replace all propeller governors of this type","Require de-ice at first sign of ice, a minimum speed, and hand-flying in severe icing","Ban holding patterns at night","Fit larger fuel tanks","Require a third pilot on winter flights"], recA:1,
+ key:["fdr","cvr","met"],
+ story:"Freezing drizzle left ice behind the boots on the wing. The autopilot kept the aircraft at 8,000 ft by steadily raising the nose while the speed bled away, far below the 140 kt minimum. The captain was waiting for the ice to build before using the boots. The wing stalled before the stick shaker, which is set for a clean wing, could warn the crew.",
+ herring:"The “coughing” engines and the new governor led nowhere. Torque was steady and the teardown found no fault. The farmer most likely heard the propellers changing note as the aircraft tumbled."
+},
+{
+ id:"m88", tab:"Flight 88", title:"Meridian Pacific 88", days:11,
+ meta:"Narrow-body jet · 131 aboard · 3 June, 14:17 · cruising at 35,000 ft",
+ brief:"A routine daytime flight vanished from radar without a distress call. Wreckage fell over farmland and forest. A booked passenger never boarded, his suitcase did, and the evening news is already saying “bomb”.",
+ exhibits:[
+  {id:"fdr",t:"Flight data recorder",s:"Final 60 seconds recorded",d:3,
+   charts:[
+    {name:"Pressure altitude",unit:"ft",x:"seconds before recording stops",min:30000,max:37000,pts:[[60,35000],[40,35010],[20,34995],[5,35000],[1,35000],[0,34940]]},
+    {name:"Cabin altitude",unit:"ft",x:"seconds before recording stops",min:0,max:35000,pts:[[60,7400],[40,7400],[20,7450],[5,7500],[1,7600],[0,31000]]}],
+   notes:["Engines, controls and autopilot all normal.","Recording stops abruptly. The recorder sits in the tail."]},
+  {id:"cvr",t:"Cockpit voice recorder",s:"Final exchanges",d:2,cvr:[
+    ["-3:10","F/O","Cabin says that creak at the back is at it again."],["-3:02","CAPT","Write it up when we land."],["-1:25","CAPT","Coffee's gone cold."],["-0:01","—","[loud bang, rush of air]"],["0:00","—","[recording ends]"]]},
+  {id:"wreck",t:"Wreckage distribution",s:"Where each piece landed",d:2,map:{kind:"trail"},notes:["Debris trail 9 km long, running with the upper wind.","First along the trail: skin panels from the rear fuselage and the rear pressure bulkhead. Then the tail fin. Wings and engines came down last, furthest on.","Light items such as insulation drifted widest."]},
+  {id:"lab",t:"Explosives laboratory",s:"Swabs and fragment analysis",d:3,notes:["No explosive residue on any recovered surface.","No pitting, gas washing or high-velocity fragment damage.","Soot on the wings is from the ground fire."]},
+  {id:"met_al",t:"Metallurgy report",s:"Fracture surfaces from the rear fuselage",d:4,notes:["A 58 cm crack with fine striations: it grew a little with each pressurisation, over thousands of flights.","The crack began under a riveted repair plate, along a single row of rivets. The repair manual calls for three rows.","Deep scratches in the original skin had been covered by the plate, not cut out."]},
+  {id:"log",t:"Maintenance records",s:"Life history of this airframe",d:2,notes:["Nine years ago: tail struck the runway on landing. Repaired overnight at an outstation.","Entry reads “repaired per manual”. No drawing attached.","Last heavy inspection 14 months ago: repair area checked visually from outside. Passed."]},
+  {id:"pax",t:"Passenger and security inquiry",s:"The man who never boarded",d:2,notes:["He was found at home. He had fallen asleep in the departure lounge and gone back.","His suitcase was screened and held clothes and a fishing reel.","No threats received."]}
+ ],
+ cause:["A bomb in the baggage hold","Structural failure from a fatigue crack in a faulty tail repair","Break-up in a thunderstorm","Uncontained engine failure","Deliberate action by the flight crew"], causeA:1,
+ factor:["Visual inspections could not see damage hidden under the repair plate","Baggage was loaded without its passenger","The captain ignored a distress call","The aircraft was flying above its certified altitude","Cold coffee distracted the crew"], factorA:0,
+ rec:["Tighten passenger and bag matching","Inspect all structural repairs with non-destructive testing and check them against approved drawings","Lower the maximum cruising altitude","Move flight recorders into the cockpit","Ban overnight line maintenance"], recA:1,
+ key:["wreck","met_al","log"],
+ story:"A tail strike nine years earlier was patched with too few rivets, over scratches that should have been cut out. Every flight stretched the fuselage a little and the hidden crack grew. At 35,000 ft it ran, the rear pressure bulkhead failed, and the tail came off.",
+ herring:"The missing passenger had simply dozed off. A bang on the voice recorder sounds alike for a bomb and a burst fuselage, so it could not separate the two on its own."
+},
+{
+ id:"h260", tab:"Flight 260", title:"Halvard Jet 260", days:10,
+ meta:"Regional jet · 72 aboard · 8 November, 05:40 · night approach to Port Ambry",
+ brief:"The jet flew into a wooded ridge 11 km from the runway, wings level, on a stormy night. Some drivers on the coast road reported their satellite navigation failing that week. The crew had been on duty for eleven hours.",
+ exhibits:[
+  {id:"fdr",t:"Flight data recorder",s:"Last 90 seconds",d:3,
+   charts:[
+    {name:"Altitude shown to the crew",unit:"ft",x:"seconds before impact",min:0,max:4000,pts:[[90,3000],[70,2500],[55,2200],[40,2200],[25,2200],[10,2200],[0,2210]]},
+    {name:"Radio altimeter (height above ground)",unit:"ft",x:"seconds before impact",min:0,max:2500,pts:[[90,1900],[70,1390],[55,1060],[40,900],[25,620],[10,260],[0,0]]}],
+   notes:["Autopilot engaged, levelled at the cleared altitude of 2,200 ft.","The chart shows the ridge top at 1,450 ft above sea level.","No faults recorded in engines, autopilot or navigation."]},
+  {id:"cvr",t:"Cockpit voice recorder",s:"Approach and final seconds",d:2,cvr:[
+    ["-2:05","ATC","Halvard two-six-zero, descend two thousand two hundred, QNH one zero one eight."],["-1:58","F/O","Two thousand two hundred, one zero one eight, two-six-zero."],["-1:50","CAPT","Set. Long night."],["-0:13","—","TERRAIN. TERRAIN. PULL UP."],["-0:10","CAPT","That's wrong. We're at twenty-two hundred, we're fine."],["-0:06","F/O","Radio height's three hundred!"],["-0:03","CAPT","Go around!"]]},
+  {id:"met",t:"Weather records",s:"Airfield observations",d:1,notes:["A deep low was passing. Pressure falling quickly.","Port Ambry at 05:30: QNH 988 hPa. Cloud base 600 ft, heavy rain.","The recorded broadcast for pilots, an hour old, gave 989 hPa."]},
+  {id:"wreck",t:"Wreckage examination",s:"Ridge site survey",d:2,map:{kind:"swath"},notes:["Trees cut in a level swath. The aircraft was under control and not descending.","Engines at cruise-descent power."]},
+  {id:"atc",t:"Controller interview and logs",s:"Tower and approach",d:2,notes:["One controller was covering two positions.","The strip on the desk shows yesterday afternoon's pressure, 1018.","The radar display's altitude warning was switched off after repeated false alarms."]},
+  {id:"gps",t:"Satellite signal inquiry",s:"Reported interference",d:3,notes:["A faulty transmitter on a lorry disrupted car navigation on two days.","It was 40 km away and switched off on the night.","Flight data shows the aircraft exactly on its intended ground track."]},
+  {id:"med",t:"Crew rest and medical",s:"Duty records and toxicology",d:2,notes:["Duty 11 h 10 min, within the 13 h limit. Both had a full rest period before it.","No alcohol, drugs or illness found."]}
+ ],
+ cause:["Satellite navigation jamming put the aircraft off course","Autopilot failure caused an uncommanded descent","Controlled flight into terrain with the altimeters set to a wrong pressure","Microburst forced the aircraft down","Crew fell asleep"], causeA:2,
+ factor:["Neither crew nor controller cross-checked the 1018 against the broadcast weather","The crew exceeded their legal duty hours","The lorry's transmitter was still on","The ridge was missing from the charts","The engines responded too slowly"], factorA:0,
+ rec:["Ban regional jets from coastal airports at night","Require pressure settings to be checked against a second source, and train an immediate pull-up on any terrain warning","Remove satellite navigation from approaches","Shorten all duty days to eight hours","Raise the ridge's warning lights"], recA:1,
+ key:["cvr","met","wreck"],
+ story:"The controller read an old pressure, 1018, when the real value was 988. Each hectopascal is worth about 27 ft, so the altimeters read roughly 800 ft too high. The crew levelled at an indicated 2,200 ft while really near 1,400 ft, just below the ridge top. When the warning sounded, the captain trusted the altimeter for several more seconds.",
+ herring:"The jamming was real but elsewhere, and the aircraft was on track. The crew were tired but within limits, and no evidence tied fatigue to the wrong setting."
+},
+{
+ id:"t533", tab:"Flight 533", title:"Tamsin Air 533", days:10,
+ meta:"Twin turboprop · 58 aboard · 27 February, 23:06 · cruise, Orran to Calder",
+ brief:"Both engines stopped on a clear night. The crew glided toward a disused airstrip and came down in fields short of it. There was no fire, but seven people did not survive the landing. A ramp worker says he saw “vapour pouring from the wing” before departure.",
+ exhibits:[
+  {id:"fdr",t:"Flight data recorder",s:"Last 20 minutes",d:3,charts:[
+    {name:"Left engine torque",unit:"%",u:"min",x:"minutes before impact",min:0,max:100,pts:[[20,72],[16,72],[13,72],[12,72],[10,70],[9,0],[5,0],[0,0]]},
+    {name:"Right engine torque",unit:"%",u:"min",x:"minutes before impact",min:0,max:100,pts:[[20,72],[16,72],[13,71],[12,0],[10,0],[9,0],[5,0],[0,0]]},
+    {name:"Pressure altitude",unit:"ft",u:"min",x:"minutes before impact",min:0,max:21000,pts:[[20,19000],[16,19000],[12,19000],[10,17800],[9,16400],[5,9000],[0,150]]}],
+   notes:["Take-off was 1 h 52 min before impact. Planned flight time was 2 h 10 min.","Fuel pressure warnings on each side just before that engine stopped.","Fuel quantity is not recorded."]},
+  {id:"cvr",t:"Cockpit voice recorder",s:"Crew conversation",d:2,cvr:[
+    ["-12:20","F/O","Low fuel pressure, right side."],["-12:05","CAPT","Pump's playing up. Gauges were out anyway."],["-9:10","F/O","Left one too!"],["-9:02","CAPT","Two pumps don't quit together."],["-8:40","CAPT","Mayday, mayday. Tamsin five three three, both engines out."]]},
+  {id:"fuel",t:"Refuelling paperwork",s:"Departure from Orran",d:2,notes:["Fuel gauges inoperative. Contents measured by dipstick before refuelling: 600 kg on board.","Required at departure: 2,400 kg.","Worksheet: 1,800 to add, divided by 1.76, equals 1,023 litres. Bowser receipt: 1,023 litres.","Jet fuel weighs about 0.80 kg per litre, or 1.76 lb per litre."]},
+  {id:"wreck",t:"Wreckage examination",s:"Tanks and fuel lines",d:2,map:{kind:"glide"},notes:["No staining or soaking of the ground. No fire.","Fuel lines and pumps undamaged and connected."]},
+  {id:"qual",t:"Fuel quality tests",s:"Samples from the supplier",d:3,notes:["Bowser and storage samples meet specification.","Four other aircraft filled from the same bowser flew normally."]},
+  {id:"wit",t:"Ramp witness interview",s:"The vapour",d:1,notes:["Saw a white plume near the right wing on a cold, damp evening.","The ground power unit was parked there, exhaust upward.","No puddle found on the stand."]},
+  {id:"mel",t:"Dispatch and maintenance",s:"The dead gauges",d:2,notes:["Gauges failed two days earlier. Flying with them out is allowed if contents are checked by dipstick.","The company worksheet has one blank box for “conversion factor”, with no units.","The crew last did this calculation in training six years ago."]}
+ ],
+ cause:["A fuel leak from the right wing","Contaminated fuel blocked both engines","Fuel exhaustion after a pounds-per-litre figure was used for kilograms","Simultaneous failure of both fuel pumps","The crew shut down the engines by mistake"], causeA:2,
+ factor:["The worksheet gave no units and nobody independently checked the sum","The ground power unit was parked too close","The crew delayed the mayday call","The airstrip was disused","The bowser meter was broken"], factorA:0,
+ rec:["Replace the fuel pumps across the fleet","Put units on the fuel worksheet and require a second, independent calculation","Ban night flights over open country","Test every bowser before each uplift","Require larger reserve tanks"], recA:1,
+ key:["fdr","fuel","wreck"],
+ story:"With the gauges out, the crew worked out the uplift by hand. They needed 2,250 litres but divided by the figure for pounds and loaded 1,023. The aircraft left with about 1,400 kg instead of 2,400, and the engines stopped one after the other 18 minutes short of the planned arrival.",
+ herring:"The vapour was never fuel. The pumps reported low pressure because there was nothing left for them to pump."
+},
+{
+ id:"s9", tab:"Flight 9", title:"Solano Atlantic 9", days:11,
+ meta:"Wide-body jet · 204 aboard · 14 August, 01:30 · climbing out over the ocean",
+ brief:"Sixteen minutes after a night departure from a tropical airport, the aircraft hit the sea. Its last messages reported overspeed, though it was falling. There were thunderstorms in the area and lithium batteries in the hold.",
+ exhibits:[
+  {id:"fdr",t:"Flight data recorder",s:"Last five minutes, recovered from the seabed",d:3,charts:[
+    {name:"Captain's airspeed",unit:"kt",x:"seconds before impact",min:100,max:400,pts:[[300,290],[240,310],[180,335],[140,355],[100,330],[60,260],[30,230],[0,240]]},
+    {name:"Ground speed from satellite",unit:"kt",x:"seconds before impact",min:100,max:400,pts:[[300,300],[240,280],[180,240],[140,190],[100,150],[60,160],[30,170],[0,180]]},
+    {name:"Pitch attitude",unit:"°",x:"seconds before impact",min:-20,max:25,pts:[[300,5],[240,7],[180,11],[140,17],[100,12],[60,14],[30,13],[0,-8]]}],
+   notes:["Thrust levers pulled back to idle 170 seconds before impact and left there for a minute.","Autopilot disconnected 180 seconds before impact."]},
+  {id:"cvr",t:"Cockpit voice recorder",s:"Take-off and climb",d:3,cvr:[
+    ["-15:40","F/O","My speed's alive… yours is slow to come up."],["-15:36","CAPT","It's there now. Continue."],["-3:00","—","[overspeed warning]"],["-2:52","CAPT","We're fast. Power off, nose up."],["-2:20","—","[stick shaker, overspeed warning together]"],["-2:11","F/O","Is that stall or overspeed?"],["-0:40","F/O","We're going down and it says we're fast!"]]},
+  {id:"gnd",t:"Ground handling records",s:"Before departure",d:2,notes:["Aircraft stood unused for three days in the wet season.","No entry for fitting or removing pitot probe covers.","Airport log: mud-building wasps a known nuisance near the stands.","Walk-round done by torchlight."]},
+  {id:"wreck",t:"Recovered wreckage",s:"Nose section and probes",d:3,map:{kind:"sea"},notes:["Aircraft struck the water whole, nose slightly down."]},
+  {id:"met9",t:"Weather analysis",s:"Satellite and radar",d:2,notes:["Thunderstorm cells 60 km north of the track.","No lightning and no severe turbulence on the flight path."]},
+  {id:"cargo",t:"Cargo investigation",s:"The batteries",d:2,notes:["Battery pallets recovered with packaging intact. No burning or soot.","No smoke warning was sent before impact."]},
+  {id:"sys",t:"Systems engineering note",s:"How a blocked probe behaves",d:1,notes:["If both the probe inlet and its drain are sealed, the trapped pressure makes indicated speed rise as the aircraft climbs, whatever the real speed.","The overspeed warning on this type uses the captain's data."]}
+ ],
+ cause:["Lightning strike disabled the flight controls","Lithium battery fire in the hold","Stall after the crew slowed the aircraft in response to a false airspeed from a blocked probe","Structural failure from flying too fast","Engines flamed out in heavy rain"], causeA:2,
+ factor:["Probe covers were not fitted while parked, letting wasps nest inside","The batteries were loaded on the wrong pallet","The crew flew through a thunderstorm","The first officer's probe was also blocked","The aircraft was overweight"], factorA:0,
+ rec:["Ban batteries from passenger aircraft","Fit and log probe covers, stop the take-off on any speed disagreement, and train flying by pitch and power","Close the airport in the wet season","Remove overspeed warnings","Add a fourth engine inspection"], recA:1,
+ key:["fdr","gnd","wreck"],
+ story:"Wasps had sealed the captain's probe. In the climb his airspeed rose although the aircraft was not speeding up. Believing it, the crew closed the throttles and raised the nose until the wing stalled. The first officer's correct instrument was never checked against it.",
+ herring:"The storms were too far away and the batteries never burned. The overspeed warning was real as a sound but wrong as information."
+},
+{
+ id:"n174", tab:"Flight 174", title:"Northgate 174", days:11,
+ meta:"Twin jet · 118 aboard · 2 October, 19:45 · diverting to Ellerby",
+ brief:"The crew reported severe vibration and smoke, said they had shut down the bad engine, and began a diversion that seemed to be going well. On final approach the aircraft lost all thrust and fell short of the runway, killing 31. A flock of starlings had been reported nearby.",
+ exhibits:[
+  {id:"fdr",t:"Flight data recorder",s:"From the first vibration to impact",d:3,charts:[
+    {name:"Left engine vibration",unit:"units",u:"min",x:"minutes before impact",min:0,max:5,pts:[[22,0.8],[20,4.6],[19,4.2],[18,2.0],[12,1.9],[6,2.1],[2,5],[0,5]]},
+    {name:"Right engine vibration",unit:"units",u:"min",x:"minutes before impact",min:0,max:5,pts:[[22,0.9],[20,0.9],[19,0.9],[18,0.3],[12,0],[6,0],[2,0],[0,0]]},
+    {name:"Left engine speed",unit:"%",u:"min",x:"minutes before impact",min:0,max:100,pts:[[22,88],[20,82],[19,84],[18,55],[12,52],[6,50],[2,20],[0,12]]}],
+   notes:["Right engine throttled back 18 minutes before impact and shut down a minute later.","Left engine throttle reduced at the same moment, for the descent."]},
+  {id:"cvr",t:"Cockpit voice recorder",s:"The decision",d:2,cvr:[
+    ["-19:50","CAPT","Smell that? Smoke. Which one is it?"],["-19:40","F/O","It's the le— the right one."],["-18:10","CAPT","Air con runs off the right. Throttle it back."],["-17:40","F/O","Shaking's stopped. That was it."],["-12:00","CAPT","Cabin, we've shut the right engine, all under control."],["-2:00","F/O","Left one's banging!"]]},
+  {id:"cab",t:"Cabin crew and passengers",s:"What they saw",d:2,notes:["Several people saw sparks and flame from the left engine.","A steward heard the captain say “right engine” and assumed he had misheard or knew better. Nobody told the flight deck."]},
+  {id:"tear",t:"Engine teardown",s:"Both engines",d:3,notes:["Left: one fan blade broken at the root. The fracture shows slow fatigue growth over many flights.","Right: no damage. It was able to run."]},
+  {id:"bird",t:"Bird remains analysis",s:"Swabs from both engines",d:2,notes:["No bird tissue in either intake.","One feather on the right wing, weathered and days old."]},
+  {id:"trn",t:"Crew training file",s:"Previous aircraft and conversion",d:2,notes:["Both pilots came from an older model where cabin air came mostly from the right engine. On this model it comes from both.","Conversion was a one-day slide course, with no simulator.","The new vibration gauges are about the size of a coin."]},
+  {id:"mx",t:"Maintenance records",s:"Engine inspections",d:2,notes:["Fan blades inspected by eye at the required interval, last 600 flights ago.","No finding recorded."]}
+ ],
+ cause:["Bird strike destroyed both engines","Fuel contamination","A left fan blade broke and the crew shut down the healthy right engine","The right engine failed and the left was overworked","An electrical fire cut power to both engines"], causeA:2,
+ factor:["Habits from an older model, weak conversion training and tiny gauges misled the crew","Starlings were not reported to the crew","The diversion airport was too far","The steward distracted the captain","The crew descended too slowly"], factorA:0,
+ rec:["Cull birds around airports","Require simulator training on model differences, a cross-check before any engine shutdown, and cabin reports to the flight deck","Ban single-engine approaches","Fit a third engine","Stop using older aircraft"], recA:1,
+ key:["fdr","cab","tear"],
+ story:"A fatigued blade broke in the left engine. Relying on knowledge from an older model, the crew blamed the right. Closing the throttles for descent eased the damaged left engine, so the shaking fell and seemed to confirm the choice. When power was needed on approach, the left engine failed and the good one was off.",
+ herring:"No bird went into either engine. The crew's calm announcement was sincere, and it discouraged the people who had seen the flames from speaking up."
+}];
+
+CASES.push({
+ id:"k12", tab:"Flight 12", title:"Kestrel Islands 12", days:11,
+ meta:"Nine-seat piston twin · 6 aboard · 11 December, 16:48 · island hop over Loch Averin",
+ brief:"A small commuter aircraft dived into deep water in fading light. It carried no flight recorders. Divers recovered about two thirds of it. The victims' families and the newspapers want an answer.",
+ exhibits:[
+  {id:"radar",t:"Radar track",s:"The only record of the flight",d:2,notes:["Level and on course at 3,000 ft until 16:47.","Then 3,400 ft, then no return 20 seconds later. One point every 12 seconds; nothing in between."]},
+  {id:"atc",t:"Radio recording",s:"Last contact",d:1,cvr:[["-4:10","PILOT","Averin, Kestrel one two, level three thousand."],["-4:04","ATC","Kestrel one two, roger."],["-0:14","—","[two seconds of open microphone, no speech]"]]},
+  {id:"wreck",t:"Recovered wreckage",s:"Lake bed survey",d:3,map:{kind:"sea"},notes:["High-speed, steep entry into the water.","About one third of the airframe, including the right tailplane, was not found."]},
+  {id:"lab",t:"Control system laboratory",s:"The broken elevator cable",d:3,notes:["One elevator cable is parted. Some wires show wear; the rest broke in overload.","The wear alone left enough strength for normal flight. Whether it failed before or at impact cannot be determined.","The trim actuator was not recovered."]},
+  {id:"med",t:"Medical and pathology",s:"The pilot",d:3,notes:["Moderate narrowing of one coronary artery. It could cause sudden collapse, or nothing at all.","Time in the water prevents any finding on a heart attack.","No alcohol or drugs."]},
+  {id:"wx",t:"Weather and light",s:"Conditions over the loch",d:1,notes:["Dusk, haze, calm water with no visible horizon reported by a boat crew.","Such conditions can disorient a pilot. The pilot was instrument rated and current."]},
+  {id:"mx",t:"Maintenance records",s:"Flight controls",d:2,notes:["Cables inspected 80 flying hours ago with no finding.","A pilot noted “elevator slightly stiff” in October. Checked, no fault found."]}
+ ],
+ cause:["The elevator cable broke in flight","The pilot had a heart attack","The pilot became disoriented in haze over calm water","A passenger interfered with the controls","The aircraft was overloaded"], causeA:5,
+ factor:["No recorder was fitted, so the last minute cannot be reconstructed","The October stiffness was never reported","The pilot was not qualified for dusk flying","Air traffic control missed a distress call","The aircraft was too old to fly"], factorA:0,
+ rec:["Ground all aircraft of this type","Require lightweight flight recorders on commuter aircraft, and repeat the cable inspection","Ban flights over water at dusk","Require two pilots over 50","Replace all pilots with heart findings"], recA:1,
+ key:["lab","med","radar"],
+ story:"Three explanations fit what was found, and none can be proved or ruled out: a control failure, a collapse at the controls, or disorientation. An honest report says so, records what is known, and asks for the recorder that would have answered the question.",
+ herring:"Each clue looked like an answer on its own. Worn cable, narrowed artery and hazy dusk are all possibilities, not proof."
+});
+
+const U="Cannot be established";
+const X={
+c417:{clue:1,
+ pieces:[[270,80,"Left wing","Leading edge intact. The October boot patch is still firmly stuck down."],[310,60,"Overhead panel","The de-ice boot selector is in the OFF position."],[335,98,"Propeller","Blades bent in a way that shows power at impact."],[285,115,"Tailplane","Complete and attached until impact."]],
+ iv:{n:"Ewan Grieg",r:"the farmer",q:[["You heard the engines failing, didn't you?","Aye… coughing, spluttering. They must have been packing up."],["Describe exactly what you heard.","A drone that went high and low, high and low, like it was swinging about."],["Could you see the aircraft at that moment?","Only its lights, going round like a sycamore seed.",1],["What was the weather doing on the ground?","Wet drizzle that froze on my gate as I watched."]]},
+ blocks:[["It started with",["Ice building on the wing","An engine failing","Severe turbulence"],0],["Then",["The autopilot held height as speed decayed","The crew shut down an engine","The crew descended below clearance"],0],["So the aircraft",["Stalled and lost control","Ran out of fuel","Broke apart in the air"],0]],
+ recur:"The following winter another turboprop of the same type stalls in a holding pattern, with ice on its wings and the autopilot engaged."},
+m88:{clue:0,
+ pieces:[[105,95,"Rear skin panel","An old repair plate with one row of rivets. The edge of the tear runs straight along that row."],[210,88,"Tail fin","Torn off by air loads. No burning."],[500,82,"Left engine","Damage from ground impact only."],[150,105,"Baggage container","The missing passenger's suitcase, scuffed but unburnt."]],
+ iv:{n:"Lena Ortiz",r:"a flight attendant on the previous sector",q:[["Did anything seem unusual on the aircraft?","A creaking at the back, near the last galley. It had been going for weeks."],["Was there any sign of a bomb?","Well, people are saying so. I suppose it could have been."],["When was the creaking loudest?","Always high up, at cruise. It stopped on the way down.",0],["Did you report it?","Twice. Someone wrote “galley trolley latch” and closed it."]]},
+ blocks:[["It started with",["A poor repair after a tail strike","A device in the baggage hold","A thunderstorm"],0],["Then",["A fatigue crack grew with each flight","A fire spread through the hold","The crew overstressed the airframe"],0],["So the aircraft",["Broke apart in the air","Stalled and lost control","Flew into terrain"],0]],
+ recur:"Two years later an airliner with an uninspected repair plate suffers the same rupture at cruise."},
+h260:{clue:2,
+ pieces:[[195,88,"Treetops","Cut at the same height for 150 m."],[345,88,"Engine","Full of pine needles. It was turning under power."],[398,90,"Captain's altimeter","The pressure window reads 1018. The first officer's reads the same."],[375,96,"Navigation receiver","Stored track matches the planned approach."]],
+ iv:{n:"Marek Dunn",r:"the approach controller",q:[["Did you cause this crash?","I want a union representative. I gave what was on my strip."],["Talk me through how you get the pressure setting.","I copy it to my strip at the start of shift and update it when someone tells me."],["Did anyone tell you it had changed that night?","No. I was working the tower position too. The strip was yesterday's.",1],["Did you see any altitude warning?","That alarm cried wolf all month. It was off."]]},
+ blocks:[["It started with",["An out-of-date pressure setting","Satellite jamming","An autopilot fault"],0],["Then",["The aircraft levelled far lower than shown","The aircraft drifted off course","The crew fell asleep"],0],["So the aircraft",["Flew into a ridge under control","Stalled and lost control","Broke apart in the air"],0]],
+ recur:"Six months later another crew descends into high ground on a pressure value nobody checked."},
+t533:{clue:0,
+ pieces:[[345,105,"Wing tanks","Both unbroken and almost completely dry."],[390,105,"Fuel pump","Runs normally on the bench when given fuel."],[432,105,"Dipstick","Correctly calibrated, marked in kilograms."],[500,105,"Airstrip","Unlit, 900 m beyond the wreck."]],
+ iv:{n:"Captain Ruiz",r:"who survived",q:[["Why did you ignore the low fuel?","I did not ignore anything. We left with what we needed."],["How did you work out the uplift?","Dipstick, then the worksheet. Kilos missing, divided by the factor, gives litres."],["Where did the factor come from?","The number printed on the supplier's docket. 1.76. It didn't say per what.",1],["Did the first officer check your sum?","He read it back. He didn't work it himself."]]},
+ blocks:[["It started with",["A wrong unit in the fuel sum","A split fuel tank","Contaminated fuel"],0],["Then",["Too little fuel was loaded","Fuel drained away in flight","The pumps failed together"],0],["So the aircraft",["Lost both engines and glided down","Stalled and lost control","Caught fire in flight"],0]],
+ recur:"Within a year another crew on the same worksheet departs with half the fuel they think they have."},
+s9:{clue:1,
+ pieces:[[255,75,"Cargo pallet","Battery packaging unburnt."],[320,70,"Captain's pitot probe","Packed solid with dried mud and insect remains."],[350,100,"Standby probe","Clear and undamaged."],[385,82,"Engine","Turning at impact."]],
+ iv:{n:"Joy Amadi",r:"a ground engineer",q:[["Were the probe covers fitted? Yes or no?","Yes. Of course. It's procedure."],["Walk me through the three days it was parked.","It came in late. We were short. I don't remember anyone fetching covers."],["Have you seen wasps around the aircraft?","All the wet season. They can seal a tube in an afternoon.",1],["Who did the walk-round?","The first officer, by torch. You can't see far into a probe."]]},
+ blocks:[["It started with",["A blocked airspeed probe","A lightning strike","A battery fire"],0],["Then",["The crew slowed in response to false speed","The crew dived to escape smoke","The crew flew too fast"],0],["So the aircraft",["Stalled into the sea","Broke apart from overspeed","Ran out of fuel"],0]],
+ recur:"The next wet season a second aircraft takes off with a blocked probe and its crew believes the wrong dial."},
+n174:{clue:0,
+ pieces:[[120,90,"Left fan disc","One blade missing at the root, with a smooth, banded fracture face."],[300,90,"Right engine","Intact. Fuel valve closed by the cockpit switch."],[430,105,"Vibration display","Two small dials, each smaller than a coin."],[500,75,"Right wing","One old weathered feather."]],
+ iv:{n:"Sam Pell",r:"a steward",q:[["Did the birds hit the engines?","There was talk of birds. Maybe that was it."],["What did you see yourself?","Flames out of the left side, like a blowtorch."],["What did you do when the captain said “right engine”?","Thought I had my left and right muddled. I didn't like to ring.",1],["Had you been trained to report to the flight deck?","We're told not to disturb them when they're busy."]]},
+ blocks:[["It started with",["A fatigued fan blade breaking","A flock of birds","Dirty fuel"],0],["Then",["The crew shut down the healthy engine","The crew shut down both engines","The crew ignored the vibration"],0],["So the aircraft",["Lost all thrust on approach","Broke apart in the air","Flew into high ground"],0]],
+ recur:"A crew converted by slide show shuts down the wrong engine again the following spring."},
+k12:{clue:1,
+ pieces:[[255,75,"Left seat frame","Deformed by the impact. Says nothing about the pilot's condition."],[320,70,"Elevator cable end","Some worn strands, the rest snapped. Impact alone could have done it."],[350,100,"Altimeter","Too damaged to read."],[385,82,"Engine","Turning at impact."]],
+ iv:{n:"Isla Moran",r:"who watched from a boat",q:[["You saw the tail break, didn't you?","Now you say it… something might have come off."],["What did you actually see?","It tipped up a little, then over and straight down. I saw it for three seconds."],["Could you see the far shore?","No. Water and sky were the same grey.",1],["Did you hear anything before it dived?","My own outboard motor, nothing else."]]},
+ blocks:[["It started with",["A worn elevator cable","A heart attack","Disorientation"],3],["Then",["The pilot lost pitch control","The pilot slumped on the controls","The pilot pulled up without a horizon"],3],["So the aircraft",["Dived into the loch","Glided into the loch","Broke apart at height"],0]],
+ recur:"The fix you ordered addresses the wrong thing. A year later another commuter aircraft vanishes, again with no recorder."}
+};
+const KEY="probable-cause-v1", UNLOCK=[0,0,60,130,210,290,370], UND="Undetermined: the evidence cannot establish a single cause";
+let save={cur:"c417",cases:{}};
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.cases)save=s}catch(e){}
+const old=!save.best; save.best=save.best||{}; save.recurred=save.recurred||{}; save.mode=save.mode||"career";
+if(old) for(const [id,s] of Object.entries(save.cases)) if(s.done!=null) save.best[id]=Math.max(save.best[id]||0,s.done);
+const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify(save))}catch(e){}};
+const state=id=>{const s=save.cases[id]||(save.cases[id]={});s.seen=s.seen||[];s.open=s.open||[];s.picks=s.picks||{};s.cite=s.cite||[];s.pieces=s.pieces||[];s.asked=s.asked||[];s.calls=s.calls||[];if(s.done===undefined)s.done=null;return s};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;");
+const rep=()=>Math.max(0,Object.values(save.best).reduce((a,b)=>a+b,0)-30*Object.keys(save.recurred).length);
+const locked=i=>save.mode==="career"&&rep()<UNLOCK[i]&&!save.cases[CASES[i].id]?.seen.length&&save.best[CASES[i].id]===undefined;
+const current=()=>{const i=CASES.findIndex(c=>c.id===save.cur);return i<0||locked(i)?CASES[0]:CASES[i]};
+const budget=(C,S)=>C.days-(S.hard?2:0)+S.calls.filter((v,i)=>v!=null&&PR[C.id][i][1][v][1]>0).length;
+const evidenceDays=(C,S)=>C.exhibits.filter(e=>S.seen.includes(e.id)).reduce((a,e)=>a+e.d,0)+.5*(S.pieces.length+S.asked.length);
+const spent=(C,S)=>evidenceDays(C,S)+S.calls.filter((v,i)=>v!=null&&PR[C.id][i][1][v][1]<0).length*.5;
+const daysLeft=(C,S)=>Math.max(0,budget(C,S)-spent(C,S));
+const started=S=>S.seen.length+S.asked.length>0||S.done!==null;
+const mix=(n,k)=>[...Array(n).keys()].sort((a,b)=>(a*2+k)%n-(b*2+k)%n);
+
+function chart(c,i){
+  const W=360,H=160,L=48,R=12,T=10,B=30,X=c.pts[0][0];
+  const x=t=>L+(X-t)/X*(W-L-R), y=v=>T+(c.max-v)/(c.max-c.min)*(H-T-B);
+  const ticks=[c.min,(c.min+c.max)/2,c.max];
+  return `<figure data-chart="${i}"><figcaption>${c.name} (${c.unit})</figcaption>
+  <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${c.name} against ${c.x}">
+  ${ticks.map(v=>`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${L-6}" y="${y(v)+4}" text-anchor="end">${v.toLocaleString("en")}</text>`).join("")}
+  ${[X,Math.round(X*2/3),Math.round(X/3),0].map(t=>`<text x="${x(t)}" y="${H-16}" text-anchor="${t===0?"end":"middle"}">${t}</text>`).join("")}
+  <text x="${(L+W-R)/2}" y="${H-2}" text-anchor="middle">${c.x}</text>
+  <polyline fill="none" stroke="var(--trace)" stroke-width="2.5" stroke-linejoin="round" points="${c.pts.map(p=>x(p[0])+","+y(p[1])).join(" ")}"/>
+  <line class="cross" y1="${T}" y2="${H-B}" stroke="var(--ink)" visibility="hidden"/>
+  </svg><div class="tip" hidden></div>
+  <details><summary>Show values</summary><table><tr><th>${c.u==="min"?"Minutes":"Seconds"} before</th><th>${c.unit}</th></tr>${c.pts.map(p=>`<tr><td>${p[0]}</td><td>${p[1].toLocaleString("en")}</td></tr>`).join("")}</table></details></figure>`;
+}
+function wire(fig,c){
+  const svg=fig.querySelector("svg"),tip=fig.querySelector(".tip"),line=fig.querySelector(".cross"),X=c.pts[0][0];
+  const move=e=>{
+    const r=svg.getBoundingClientRect(),px=(e.clientX-r.left)/r.width*360;
+    const t=Math.max(0,Math.min(X,X-(px-48)/300*X));
+    const p=c.pts.reduce((a,b)=>Math.abs(b[0]-t)<Math.abs(a[0]-t)?b:a);
+    const sx=48+(X-p[0])/X*300;
+    line.setAttribute("x1",sx);line.setAttribute("x2",sx);line.setAttribute("visibility","visible");
+    tip.hidden=false;tip.textContent=`${p[0]} ${c.u||"s"}: ${p[1].toLocaleString("en")} ${c.unit}`;
+    tip.style.left=Math.max(22,Math.min(78,sx/3.6))+"%";
+  };
+  svg.addEventListener("pointermove",move);svg.addEventListener("pointerdown",move);
+  svg.addEventListener("pointerleave",()=>{tip.hidden=true;line.setAttribute("visibility","hidden")});
+}
+
+function map(C,S,left){
+  const lab=(x,y,t,a="middle")=>`<text x="${x}" y="${y}" text-anchor="${a}">${t}</text>`;
+  const scale=(w,t)=>`<path d="M20 165v8m0-4h${w}m0-4v8" stroke="var(--ink)" fill="none"/>${lab(20,157,t,"start")}`;
+  const k=C.exhibits.find(e=>e.id==="wreck").map.kind;
+  let s="";
+  if(k==="compact") s=`<ellipse cx="300" cy="90" rx="130" ry="65" fill="none" stroke="var(--line)" stroke-dasharray="5 5"/>${scale(130,"60 m")}`;
+  if(k==="trail") s=`<path d="M70 90C200 70 350 120 540 100" fill="none" stroke="var(--line)" stroke-width="26" opacity=".5"/>${lab(400,165,"wind and flight direction →")}${scale(124,"2 km")}`;
+  if(k==="swath") s=`<path d="M60 150Q300 -20 560 140" fill="none" stroke="var(--line)" stroke-width="2"/><path d="M180 88h150" stroke="var(--recorder)" stroke-width="10" stroke-dasharray="14 5"/>${lab(300,45,"ridge")}${scale(100,"100 m")}`;
+  if(k==="glide") s=`<path d="M40 40 330 105" stroke="var(--line)" stroke-dasharray="6 5" fill="none"/>${lab(140,45,"glide path","start")}<path d="M330 105h90" stroke="var(--recorder)" stroke-width="6" stroke-dasharray="20 6"/><path d="M490 105h90" stroke="var(--ink)" stroke-width="8"/>${scale(100,"200 m")}`;
+  if(k==="sea") s=`<ellipse cx="320" cy="88" rx="130" ry="58" fill="none" stroke="var(--line)" stroke-dasharray="5 5"/>${scale(100,"100 m")}`;
+  const P=X[C.id].pieces, done=S.done!==null;
+  const marks=P.map((p,i)=>`<g class="spot" data-piece="${i}"><circle cx="${p[0]}" cy="${p[1]}" r="14" fill="${S.pieces.includes(i)?"var(--muted)":"var(--recorder)"}"/><text x="${p[0]}" y="${p[1]+6}" text-anchor="middle" style="fill:var(--on-recorder);font-weight:600">${i+1}</text></g>`).join("");
+  return `<figure class="plan"><figcaption>Inspect the pieces</figcaption><p class="muted">Tap a number. Each close inspection takes half a day.</p><svg viewBox="0 0 600 180" role="group" aria-label="Plan of the wreckage site">${s}${marks}</svg>
+  <div class="choices">${P.map((p,i)=>S.pieces.includes(i)?`<p><b>${i+1}. ${p[2]}.</b> ${p[3]}</p>`:`<button class="plain" id="pc-${i}" data-piece="${i}" ${!done&&(left<.5||pending(C,S)>=0)?"disabled":""}>${i+1}. ${p[2]}</button>`).join("")}</div></figure>`;
+}
+
+function interview(C,S,left){
+  const W=X[C.id].iv, done=S.done!==null, open=S.open.includes("iv");
+  const show=W.q.map((q,i)=>i).filter(i=>!S.asked.includes(i)&&(W.q[i][2]===undefined||S.asked.includes(W.q[i][2])));
+  return `<article class="exhibit"><button id="ex-iv" data-ex="iv" aria-expanded="${open}"><span><strong>Interview: ${W.n}</strong><span class="muted">${W.r[0].toUpperCase()+W.r.slice(1)}</span></span><span class="cost">½ day a question</span></button>
+  ${open?`<div class="body">${S.asked.map(i=>`<div><p><b>You:</b> ${W.q[i][0]}</p><p>${W.n}: “${W.q[i][1]}”</p></div>`).join("")}
+  <p class="muted">Choose your questions with care. Leading ones get you what you suggested.</p>
+  <div class="choices">${show.map(i=>`<button class="plain" id="q-${i}" data-q="${i}" ${!done&&(left<.5||pending(C,S)>=0)?"disabled":""}>${W.q[i][0]}</button>`).join("")}</div></div>`:""}</article>`;
+}
+
+/* sound: synthesised, only after a tap */
+let ac,timers=[],nodes=[];
+function hush(){if(raf){cancelAnimationFrame(raf);raf=0;const p=$("replay");if(p)p.textContent="▶ Play reconstruction"}timers.forEach(clearTimeout);timers=[];nodes.forEach(n=>{try{n.stop()}catch(e){}});nodes=[];document.querySelectorAll(".cvr .on").forEach(e=>e.classList.remove("on"));const b=$("play");if(b)b.textContent="▶ Play recording"}
+function tone(f,at,dur,type="sine",vol=.12){const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+at;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+dur);nodes.push(o)}
+function noise(at,dur,vol,freq){const b=ac.createBuffer(1,Math.ceil(ac.sampleRate*dur),ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=b;f.type="bandpass";f.frequency.value=freq;f.Q.value=.7;g.gain.value=vol;s.connect(f).connect(g).connect(ac.destination);s.start(ac.currentTime+at);nodes.push(s)}
+function sfx(t){
+  const l=t.toLowerCase();let hit=false;const h=()=>hit=true;
+  if(l.includes("disconnect")){for(let i=0;i<6;i++)tone(i%2?620:880,i*.18,.16,"square",.07);h()}
+  if(l.includes("shaker")){for(let i=0;i<22;i++)noise(i*.07,.04,.35,180);h()}
+  if(l.includes("overspeed")){for(let i=0;i<14;i++)noise(i*.11,.025,.5,2400);h()}
+  if(l.includes("terrain")||l.includes("pull up")&&t===t.toUpperCase()){for(let i=0;i<4;i++){tone(520,i*.4,.18,"sawtooth",.09);tone(390,i*.4+.2,.18,"sawtooth",.09)}h()}
+  if(l.includes("bang")){noise(0,.9,.7,140);h()}
+  if(l.includes("recording ends")){tone(90,0,.08,"square",.2);h()}
+  if(!hit){noise(0,.12,.12,1600);const n=Math.min(12,Math.ceil(t.length/6));for(let i=0;i<n;i++)tone(150+((t.charCodeAt(i)*7)%90),.14+i*.11,.09,"triangle",.09)}
+}
+function playTape(rows){
+  if(timers.length)return hush();
+  const A=window.AudioContext||window.webkitAudioContext;if(!A)return;
+  ac=ac||new A();ac.resume();$("play").textContent="■ Stop";
+  rows.forEach((r,i)=>timers.push(setTimeout(()=>{document.querySelectorAll(".cvr [data-row]").forEach(e=>e.classList.toggle("on",+e.dataset.row===i));sfx(r[2])},i*2000)));
+  timers.push(setTimeout(hush,rows.length*2000+800));
+}
+
+/* reconstructions: path = [progress 0..1, x, y, nose angle]; cue = [progress, caption, sound] */
+const R={
+c417:{path:[[0,40,60,0],[.62,360,60,-13],[.72,390,75,35],[1,460,196,65]],cue:[[0,"Holding at 8,000 ft in freezing drizzle.",""],[.2,"Ice builds on the wing behind the de-ice boots.",""],[.42,"The autopilot raises the nose to hold height. Speed falls below 140 kt.",""],[.62,"The autopilot gives up.","disconnect"],[.69,"The wing stalls and drops.","shaker"],[.99,"Impact, 14 km short of the airport.","bang"]]},
+m88:{path:[[0,40,45,0],[.45,300,45,0],[.65,380,70,30],[1,520,196,70]],split:{at:.45,to:[300,196]},cue:[[0,"Cruising at 35,000 ft.",""],[.2,"The crack under the repair plate is at its limit.",""],[.45,"The rear fuselage bursts and the tail comes off.","bang"],[.65,"Without a tail the aircraft cannot be controlled.",""],[.99,"The main wreckage lands far beyond the tail pieces.","bang"]]},
+h260:{scene:`<path d="M330 200 470 128 600 185V200Z" fill="var(--line)"/><path d="M200 70H590" stroke="var(--muted)" stroke-dasharray="3 5"/><text x="585" y="62" text-anchor="end">where the altimeters showed</text>`,path:[[0,40,30,4],[.45,230,136,4],[.55,270,136,0],[1,448,138,0]],cue:[[0,"Descending, altimeters set to 1018.",""],[.5,"Level at an indicated 2,200 ft. The true height is about 1,400 ft.",""],[.75,"The terrain warning sounds.","TERRAIN"],[.86,"The captain trusts the altimeter.",""],[.99,"The aircraft strikes the ridge just below the top.","bang"]]},
+t533:{scene:`<path d="M500 199H590" stroke="var(--ink)" stroke-width="6"/><text x="545" y="190" text-anchor="middle">airstrip</text>`,path:[[0,40,45,0],[.4,230,45,0],[1,455,196,9]],cue:[[0,"Cruising with less than half the planned fuel margin.",""],[.35,"The right engine stops.","disconnect"],[.45,"The left engine stops.","disconnect"],[.7,"Gliding toward the disused airstrip.",""],[.99,"Forced landing in fields, short of the strip.","bang"]]},
+s9:{path:[[0,40,185,-12],[.45,260,70,-16],[.62,330,55,-28],[.75,370,70,-10],[1,470,196,22]],cue:[[0,"Climbing over the sea with the captain's probe blocked.",""],[.25,"His airspeed reads higher and higher.","overspeed"],[.45,"The crew pull back the power and raise the nose.",""],[.62,"Stall warning and overspeed warning together.","shaker"],[.78,"They believe they are too fast. They are too slow.","overspeed"],[.99,"The aircraft hits the water.","bang"]]},
+n174:{scene:`<path d="M500 199H590" stroke="var(--ink)" stroke-width="6"/><text x="545" y="190" text-anchor="middle">runway</text>`,path:[[0,40,55,0],[.2,150,50,0],[.8,390,140,4],[1,460,196,18]],cue:[[0,"Climbing normally.",""],[.14,"A left fan blade breaks.","bang"],[.28,"The crew shut down the right engine.","disconnect"],[.5,"The descent is quiet. It seems to have worked.",""],[.8,"Power is needed. The damaged left engine fails.","bang"],[.99,"The aircraft lands short of the runway.","bang"]]},
+k12:{path:[[0,40,90,0],[.55,290,90,0],[.7,340,70,-20],[1,400,196,75]],unknown:[.55,.9],cue:[[0,"Known: level at 3,000 ft over the loch.",""],[.55,"Known: the aircraft climbs 400 ft.",""],[.7,"Unknown: a broken cable, a collapse, or a lost horizon.",""],[.99,"Known: a steep, fast entry into the water.","bang"]]}
+};
+/* pressure: two calls per case. o = [label, days change, points lost, outcome] */
+const press=(t,theory)=>[t,[[`Tell them you are looking closely at ${theory}`,0,5,"You speculated in public before the evidence was in."],["Say the inquiry is open and nothing is ruled out",-.5,0,"Handling the angry calls took half a day."]]];
+const boss=t=>[t,[["Accept the help",1,5,"You gained a day, but your report's independence is questioned."],["Refuse and stay independent",0,0,"You kept the inquiry at arm's length."]]];
+const kin=t=>[t,[["Send a short written statement",0,5,"The families learned the latest from the news."],["Meet them yourself",-.5,0,"Half a day well spent. They know what you can and cannot say."]]];
+const PR={
+c417:[press("A television crew quotes the farmer: “Engines failed.” They want you to confirm it tonight.","the engines"),boss("Cormorant Air offers its own engineers to speed up the inquiry.")],
+m88:[press("Every front page says BOMB. A minister wants a line before the evening bulletin.","an explosive device"),kin("Relatives of the passengers are waiting at the airport hotel, asking whether it was an attack.")],
+h260:[press("Drivers' complaints about satellite navigation are trending. A reporter asks if the jet was jammed.","satellite jamming"),boss("The air traffic agency offers its own analysts to help read the logs.")],
+t533:[kin("A passenger's daughter asks why her father's aircraft “just ran out of engines”."),boss("Tamsin Air offers to have its chief engineer prepare the fuel analysis.")],
+s9:[press("A battery-fire theory is spreading and shares in the cargo firm are falling. Journalists want your view.","the battery shipment"),kin("Families have flown in and are asking when the rest of the bodies will be recovered.")],
+n174:[press("Photographs of starlings are everywhere. The airport asks you to confirm a bird strike.","a bird strike"),boss("The engine maker offers its specialists and its laboratory.")],
+k12:[kin("The pilot's widow has read that he had a heart attack. She asks whether it is true."),press("The island newspaper demands an answer before the funeral.","the pilot's health")]
+};
+const AT=[3,6];
+CASES.forEach(c=>c.days+=1);
+const pending=(C,S)=>S.done===null?AT.findIndex((a,i)=>S.calls[i]===undefined&&evidenceDays(C,S)>=a):-1;
+const callSum=(C,S,k)=>S.calls.reduce((a,v,i)=>v===undefined||v===null?a:a+PR[C.id][i][1][v][k],0);
+
+function callCard(C,S){
+  const i=pending(C,S); if(i<0) return "";
+  const p=PR[C.id][i];
+  return `<section class="alarm" id="call" aria-live="assertive"><h3>Pressure on the inquiry</h3><p>${p[0]}</p><div class="choices">${p[1].map((o,j)=>`<button class="plain" id="call-${j}" data-call="${j}">${o[0]} <span class="muted mono">(${o[1]>0?"+1 day":o[1]<0?"−½ day":"no time cost"})</span></button>`).join("")}</div><p class="muted">Answer before you continue.</p></section>`;
+}
+
+function recon(C){
+  const r=R[C.id], pts=r.path.map(p=>p[1]+","+p[2]).join(" ");
+  const sea=["s9","k12"].includes(C.id);
+  return `<figure class="plan recon"><figcaption>Reconstruction</figcaption>
+  <svg viewBox="0 0 600 215" role="img" aria-label="Side view of the final flight path">
+  <path d="${sea?"M0 200"+" q15 -6 30 0 t30 0".repeat(10):"M0 200H600"}" stroke="var(--muted)" stroke-width="2" fill="none"/>${r.scene||""}
+  <polyline points="${pts}" fill="none" stroke="var(--trace)" stroke-width="2" stroke-dasharray="5 6"/>
+  <g id="tail" visibility="hidden"><path d="M-9 3 0-3 3-16 8-16 8 3Z" fill="var(--recorder)"/></g>
+  <g id="ship" transform="translate(${r.path[0][1]} ${r.path[0][2]}) rotate(${r.path[0][3]})"><path d="M22 0Q18-5 8-5H-14L-20-15H-25L-22 0Q-18 5-6 5H12Q20 4 22 0ZM-4 1 8 1-6 12-12 12Z" fill="var(--recorder)"/></g>
+  <text id="qm" x="330" y="40" visibility="hidden" style="font-size:34px;fill:var(--recorder)">?</text></svg>
+  <p class="now" id="now" aria-live="polite">Press play to watch the final flight.</p>
+  <button class="primary" id="replay" data-replay="1">▶ Play reconstruction</button>
+  <details><summary>Read the sequence</summary><ul>${r.cue.map(c=>`<li>${c[1]}</li>`).join("")}</ul></details></figure>`;
+}
+
+let raf=0;
+function playRecon(C){
+  if(raf){hush();return}
+  const r=R[C.id], A=window.AudioContext||window.webkitAudioContext;
+  if(A){ac=ac||new A();ac.resume()}
+  const at=p=>{let i=1;while(i<r.path.length-1&&r.path[i][0]<p)i++;const a=r.path[i-1],b=r.path[i],t=Math.min(1,Math.max(0,(p-a[0])/(b[0]-a[0])));return [1,2,3].map(k=>a[k]+(b[k]-a[k])*t)};
+  const LEN=16000; let t0=null,next=0;
+  $("replay").textContent="■ Stop";
+  const step=now=>{
+    t0=t0??now; const p=Math.min(1,(now-t0)/LEN), [x,y,g]=at(p);
+    $("ship").setAttribute("transform",`translate(${x} ${y}) rotate(${g})`);
+    if(r.split){const tail=$("tail"),s=r.split;tail.setAttribute("visibility",p>=s.at?"visible":"hidden");if(p>=s.at){const q=Math.min(1,(p-s.at)/(1-s.at)),from=at(s.at);tail.setAttribute("transform",`translate(${from[0]-20+(s.to[0]-from[0])*q} ${from[1]+(s.to[1]-from[1])*q}) rotate(${q*420})`)}}
+    if(r.unknown)$("qm").setAttribute("visibility",p>=r.unknown[0]&&p<r.unknown[1]?"visible":"hidden");
+    while(next<r.cue.length&&p>=r.cue[next][0]){const c=r.cue[next++];$("now").textContent=c[1];if(c[2]&&ac)sfx(c[2])}
+    if(p<1)raf=requestAnimationFrame(step);else{raf=0;$("replay").textContent="↻ Play again"}
+  };
+  raf=requestAnimationFrame(step);
+}
+
+/* one person whose future rests on the report: [name, what is at stake, cleared, shadow (cause right, factor wrong), ruined (cause wrong)] */
+const WHO={
+c417:["Tomas Vik, the mechanic who replaced the propeller governor","He has not slept since the crash. Half the village thinks his spanner killed them.","Your report shows his work was sound. He goes back to the hangar.","The engines are cleared, but you left open why the crew had no warning. Tomas still hears the question “are you sure?”","With the real cause missed, the rumour about the engines never dies. Tomas loses his licence application and leaves aviation."],
+m88:["Nadia Serrano, the screener who passed the suitcase","Her name leaked within a day. Strangers say she let a bomb through.","Your report shows there was no bomb. She returns to work, and the newspaper prints a small correction.","The bomb theory is dead, but the missed repair is poorly explained and some people still whisper about the suitcase.","The truth stays buried and suspicion stays on her. She resigns and moves away."],
+h260:["Marek Dunn, the approach controller","He read out the wrong number. He also covered two desks alone with an alarm that had been switched off.","Your report records his error and the system that let it stand. He is retrained, not prosecuted, and testifies to help others.","His error is on record, but the missing cross-check is not. A prosecutor treats it as one man's carelessness.","With the cause missed, nobody can say what he did or did not do. The families sue him personally."],
+t533:["Captain Elena Ruiz, who survived","She landed in the dark without engines. Now people ask why she ran out of fuel.","Your report shows a worksheet that invited the mistake. She keeps her licence and helps redesign the form.","The fuel error is found, but the blank box on the form is not. The airline dismisses her for carelessness.","Your finding misses the fuel sum, so the airline writes its own version and puts it all on her. She never flies again."],
+s9:["Joy Amadi, the ground engineer","No one logged the probe covers. She was on shift when the aircraft was parked.","Your report shows a short-staffed ramp with no system for covers. The company changes it, and she keeps her job.","The blocked probe is found, but not why it was left open. The airline dismisses her to show it has acted.","The cause is missed, so the next crew gets no warning. Joy is left wondering whether it was her."],
+n174:["Captain Dana Moss, who survived","She shut down the good engine. She was flying an aircraft she had met in a slide show.","Your report shows how her training set the trap. She is heard, not hounded.","The wrong shutdown is on record without the reasons for it. She is remembered as the captain who could not tell left from right.","With the cause missed, the story becomes gossip about her competence, and the training course stays as it is."],
+k12:["Elin Reid, widow of the pilot","She wants to know whether her husband's heart, or his judgement, killed five passengers.","Your report says plainly that nobody knows. It is hard to hear, and it leaves his name unstained.","You admit the cause is unknown, but give her nothing about why it cannot be known.","You named a cause the evidence cannot support. She and her children live with a verdict that may be false."]
+};
+const LOST={c417:46,m88:131,h260:72,t533:7,s9:204,n174:31,k12:6};
+const stake=C=>`<div class="person"><p class="mono muted">Whose name is on the line</p><p><b>${WHO[C.id][0]}.</b> ${WHO[C.id][1]}</p></div>`;
+function fate(C,r){const w=WHO[C.id], k=r.cause<27?4:r.factor?2:3;return `<div class="person"><h3>${w[0].split(",")[0]}</h3><p>${w[k]}</p></div>`}
+function memorial(C){
+  const all=CASES.every(c=>save.cases[c.id]&&save.cases[c.id].done!=null);
+  const one=`<div class="memorial"><p class="rip">R.I.P.</p><p>In memory of the ${LOST[C.id]} people who lost their lives ${C.id==="k12"?"aboard Kestrel Islands 12":"on "+C.title}.</p></div>`;
+  return one+(all?`<div class="memorial"><p class="rip">R.I.P.</p><p>You have closed every case. In memory of all ${Object.values(LOST).reduce((a,b)=>a+b,0)} people lost in these crashes.</p><p>${CASES.map(c=>c.title+" · "+LOST[c.id]).join("<br>")}</p><p class="muted">The flights and people in this game are fictional. Real air accidents are investigated so that others may live.</p></div>`:"");
+}
+
+function exhibit(C,S,e,left){
+  const got=S.seen.includes(e.id),op=S.open.includes(e.id),free=S.done!==null,dis=!got&&!free&&(e.d>left||pending(C,S)>=0);
+  let body="";
+  if(op) body=`<div class="body">${e.charts?e.charts.map(chart).join(""):""}${e.cvr?`<button class="plain" id="play" data-play="${e.id}">▶ Play recording</button><p class="muted mono">Time before impact or end of recording. Sounds are simulated.</p><div class="cvr">${e.cvr.map((r,i)=>r.map(v=>`<span data-row="${i}">${esc(v)}</span>`).join("")).join("")}</div>`:""}${e.notes?`<ul>${e.notes.map(n=>`<li>${n}</li>`).join("")}</ul>`:""}${e.map?map(C,S,left):""}</div>`;
+  return `<article class="exhibit ${got?"open":""}"><button id="ex-${e.id}" data-ex="${e.id}" aria-expanded="${op}" ${dis?"disabled":""}><span><strong>${e.t}</strong><span class="muted">${e.s}</span></span><span class="cost">${got?(op?"Close":"Reread"):free?"Read":e.d+(e.d>1?" days":" day")}</span></button>${body}</article>`;
+}
+
+function score(C,S){
+  const x=X[C.id];
+  const cause=S.hard?[14,13,13].reduce((a,p,i)=>a+(S.picks["b"+i]===x.blocks[i][2]?p:0),0):(S.picks.cause===C.causeA?40:0);
+  const good=S.cite.filter(k=>C.key.includes(k)&&(k!=="wreck"||S.pieces.includes(x.clue)));
+  const factor=S.picks.factor===C.factorA?20:0, rec=S.picks.rec===C.recA?10:0;
+  const lost=callSum(C,S,2);
+  return {cause,factor,rec,good,lost,total:Math.max(0,cause+factor+rec+10*good.length-lost)};
+}
+
+function report(C,S){
+  const x=X[C.id];
+  const radios=(name,legend,opts,extra)=>`<fieldset><legend>${legend}</legend>${opts.map((o,i)=>[o,i]).sort((a,b)=>(a[1]*3+name.length+C.days)%5-(b[1]*3+name.length+C.days)%5).concat(extra?[[extra,opts.length]]:[]).map(([o,i])=>`<label><input type="radio" id="${name}${i}" name="${name}" value="${i}" ${S.picks[name]===i?"checked":""}><span>${o}</span></label>`).join("")}</fieldset>`;
+  const seen=C.exhibits.filter(e=>S.seen.includes(e.id));
+  if(!seen.length) return `<div class="report"><h2>File your findings</h2><p class="muted">Examine at least one exhibit before you write anything down.</p></div>`;
+  const cause=S.hard?`<fieldset><legend>Probable cause, in your own construction</legend>${x.blocks.map((b,i)=>`<label class="sel"><span>${b[0]}</span><select id="b${i}" name="b${i}"><option value="">Choose…</option>${mix(b[1].length,i+C.days%2+1).concat(b[1].length).map(j=>`<option value="${j}" ${S.picks["b"+i]===j?"selected":""}>${b[1][j]||U}</option>`).join("")}</select></label>`).join("")}</fieldset>`:radios("cause","Probable cause",C.cause,UND);
+  const keys=S.hard?["b0","b1","b2","factor","rec"]:["cause","factor","rec"];
+  const ready=pending(C,S)<0&&keys.every(k=>S.picks[k]!==undefined)&&S.cite.length===Math.min(3,seen.length);
+  return `<form class="report" id="report"><h2>File your findings</h2>${cause}${radios("factor","Contributing factor",C.factor)}${radios("rec","Safety recommendation",C.rec)}
+  <fieldset><legend>Strongest evidence (choose ${Math.min(3,seen.length)})</legend>${seen.map(e=>`<label><input type="checkbox" id="cite-${e.id}" data-cite="${e.id}" ${S.cite.includes(e.id)?"checked":""} ${!S.cite.includes(e.id)&&S.cite.length>=3?"disabled":""}><span>${e.t}</span></label>`).join("")}</fieldset>
+  <button class="primary" ${ready?"":"disabled"}>Publish report</button>${ready?"":`<p class="muted">Answer every question and choose your evidence to publish.</p>`}</form>`;
+}
+
+function debrief(C,S){
+  const x=X[C.id],r=score(C,S);
+  const line=(p,max,text)=>`<p><span class="mark ${p===max?"ok":"no"}">${p===max?"✓":p?"◐":"✗"} ${p}/${max}</span> · ${text}</p>`;
+  const rank=S.done>=90?"Investigator in charge material":S.done>=70?"Sound report, a few gaps":S.done>=40?"The review board has questions":"Report sent back";
+  const truth=S.hard?x.blocks.map(b=>(b[1][b[2]]||U).toLowerCase()).join(" → "):(C.cause[C.causeA]||UND);
+  const i=CASES.indexOf(C),next=CASES.findIndex((c,j)=>j>i&&save.best[c.id]===undefined);
+  return `<section class="report" id="debrief" aria-live="polite"><div><div class="score">${S.done}<span style="font-size:1.6rem">/100</span></div><h2>${rank}</h2></div>
+  ${recon(C)}
+  ${line(r.cause,40,"<b>Cause:</b> "+truth)}
+  ${line(r.factor,20,"<b>Contributing:</b> "+C.factor[C.factorA])}
+  ${line(r.rec,10,"<b>Recommendation:</b> "+C.rec[C.recA])}
+  ${line(r.good.length*10,30,`<b>Evidence:</b> the decisive items were ${C.key.map(k=>C.exhibits.find(e=>e.id===k).t.toLowerCase()).join(", ")}.${C.key.includes("wreck")?" Wreckage counts only if you inspected the piece that mattered: "+x.pieces[x.clue][2].toLowerCase()+".":""}`)}
+  ${S.calls.map((v,i)=>v==null?"":`<p><span class="mark ${PR[C.id][i][1][v][2]?"no":"ok"}">${PR[C.id][i][1][v][2]?"✗ −"+PR[C.id][i][1][v][2]:"✓ 0"}</span> · <b>Conduct:</b> ${PR[C.id][i][1][v][3]}</p>`).join("")}
+  ${S.recurrence?`<div class="alarm"><h3>It happened again</h3><p>${x.recur}</p><p class="mono">Reputation −30</p></div>`:""}
+  ${fate(C,r)}
+  <h3>What happened</h3><p>${C.story}</p><h3>The false trail</h3><p>${C.herring}</p>
+  ${memorial(C)}
+  <div class="row"><button class="plain" id="again">Investigate this case again</button>${next>0&&!locked(next)?`<button class="primary" data-case="${CASES[next].id}">Next case</button>`:""}</div></section>`;
+}
+
+function render(){
+  hush();
+  const C=current(), S=state(C.id), left=daysLeft(C,S), score_=rep();
+  const title=score_>=500?"Chief Inspector":score_>=300?"Senior Investigator":score_>=130?"Investigator":"Trainee";
+  $("bar").innerHTML=`<div class="seg" role="group" aria-label="Game mode">${["career","free"].map(m=>`<button id="mode-${m}" data-mode="${m}" aria-pressed="${save.mode===m}">${m==="career"?"Career":"Free play"}</button>`).join("")}</div>${save.mode==="career"?`<p><b>${title}</b> · reputation ${score_}</p>`:`<p class="muted">Every case open, no consequences.</p>`}`;
+  $("tabs").innerHTML=CASES.map((c,i)=>{const s=save.cases[c.id],l=locked(i);return `<button class="tab" id="tab-${c.id}" data-case="${c.id}" aria-pressed="${c===C}" ${l?"disabled":""}>${c.tab}<small>${l?"needs "+UNLOCK[i]+" rep":s&&s.done!==null&&s.done!==undefined?"closed "+s.done+"/100":s&&s.seen&&s.seen.length?"in progress":"open"}</small></button>`}).join("");
+  const total=budget(C,S);
+  $("case").innerHTML=`<div style="display:flex;flex-direction:column;gap:12px">
+    <section class="brief"><h2>${C.title}</h2><p class="mono muted">${C.meta}</p><p>${C.brief}</p>${stake(C)}
+    <div class="row"><div class="seg" role="group" aria-label="Difficulty">${[0,1].map(h=>`<button id="diff-${h}" data-hard="${h}" aria-pressed="${!!S.hard===!!h}" ${started(S)?"disabled":""}>${h?"Hard":"Standard"}</button>`).join("")}</div><span class="muted">${S.hard?"Two days fewer. You build the cause yourself.":"Choose the cause from a list."}</span></div></section>
+    <div class="clock"><b>${left} ${left===1?"day":"days"} left</b><div class="pips" aria-hidden="true">${Array.from({length:total},(_,i)=>`<i class="${i+1<=left?"":i+.5<=left?"half":"spent"}"></i>`).join("")}</div></div>
+    ${callCard(C,S)}${C.exhibits.map(e=>exhibit(C,S,e,left)).join("")}${interview(C,S,left)}
+    ${S.done===null?report(C,S):debrief(C,S)}</div>`;
+  C.exhibits.forEach(e=>{if(e.charts&&S.open.includes(e.id))$("ex-"+e.id).parentNode.querySelectorAll("[data-chart]").forEach((f,i)=>wire(f,e.charts[i]))});
+}
+function redraw(id){render();if(id&&$(id))$(id).focus({preventScroll:true})}
+
+document.addEventListener("click",ev=>{
+  const b=ev.target.closest("button,[data-piece]");if(!b||b.disabled)return;
+  const C=current(),S=state(C.id),left=daysLeft(C,S),free=S.done!==null;
+  const before=pending(C,S), show=()=>{const i=pending(C,S);if(i>=0&&i!==before)$("call").scrollIntoView({block:"center"})};
+  if(b.dataset.call!==undefined){const i=pending(C,S);if(i>=0){S.calls[i]=+b.dataset.call;persist();render();show()}return}
+  if(b.dataset.replay)return playRecon(C);
+  if(b.dataset.case){save.cur=b.dataset.case;persist();redraw("tab-"+save.cur);if(!b.id)window.scrollTo(0,0);return}
+  if(b.dataset.mode){save.mode=b.dataset.mode;persist();return redraw(b.id)}
+  if(b.dataset.hard!==undefined){if(!started(S))S.hard=b.dataset.hard==="1";persist();return redraw(b.id)}
+  if(b.dataset.play)return playTape(C.exhibits.find(e=>e.id===b.dataset.play).cvr);
+  if(b.dataset.piece!==undefined){const i=+b.dataset.piece;if(!S.pieces.includes(i)&&(free||left>=.5)){S.pieces.push(i);persist();redraw("ex-wreck");show()}return}
+  if(b.dataset.q!==undefined){if(free||left>=.5){S.asked.push(+b.dataset.q);persist();redraw("ex-iv");show()}return}
+  if(b.dataset.ex){
+    const id=b.dataset.ex;
+    if(S.open.includes(id))S.open=S.open.filter(x=>x!==id);
+    else{S.open.push(id);if(id!=="iv"&&!free&&!S.seen.includes(id))S.seen.push(id)}
+    persist();redraw(b.id);return show();
+  }
+  if(b.id==="again"){delete save.cases[C.id];persist();render();window.scrollTo(0,0)}
+});
+document.addEventListener("change",ev=>{
+  const C=current(),S=state(C.id),t=ev.target;
+  if(t.type==="radio")S.picks[t.name]=+t.value;
+  if(t.tagName==="SELECT"){if(t.value==="")delete S.picks[t.name];else S.picks[t.name]=+t.value}
+  if(t.dataset.cite)S.cite=t.checked?[...S.cite,t.dataset.cite]:S.cite.filter(x=>x!==t.dataset.cite);
+  persist();redraw(t.id);
+});
+document.addEventListener("submit",ev=>{
+  ev.preventDefault();
+  const C=current(),S=state(C.id),r=score(C,S);
+  S.done=r.total; if(save.mode==="career")save.best[C.id]=Math.max(save.best[C.id]||0,r.total);
+  S.recurrence=save.mode==="career"&&r.cause<27&&!save.recurred[C.id];
+  if(S.recurrence)save.recurred[C.id]=1;
+  persist();render();$("debrief").scrollIntoView({behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"});
+});
+render();
+</script>
+
+</body></html>

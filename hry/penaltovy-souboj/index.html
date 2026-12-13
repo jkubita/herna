@@ -1,0 +1,594 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Penaltový souboj</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600&family=Barlow+Condensed:wght@700;800&display=swap">
+<style>
+/* Layout: tabule se skóre nad plátnem 5:3 s brankou; překryvné panely pro úvod, výměnu rolí a závěr. Jeden záměrně noční vzhled. */
+:root {
+  --night: #0a1510;
+  --pitch: #123a28;
+  --chalk: #e9f1e7;
+  --card: #ffd23f;
+  --good: #43d98a;
+  --bad: #ff5b4a;
+  --muted: #8fa89a;
+  --display: 'Barlow Condensed', 'Arial Narrow', Impact, sans-serif;
+  --body: 'Barlow', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  color-scheme: dark;
+}
+body {
+  background: var(--night);
+  color: var(--chalk);
+  font: 16px/1.4 var(--body);
+  padding-block: 12px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.wrap { max-width: 860px; margin: 0 auto; display: grid; gap: 10px; }
+.hud { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 10px; }
+.side { display: grid; gap: 5px; opacity: .5; transition: opacity .2s; min-width: 0; }
+.side.on { opacity: 1; }
+.side.right { justify-items: end; text-align: right; }
+.lbl { font: 700 14px var(--display); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.side.on .lbl { color: var(--card); }
+.pips { display: flex; gap: 6px; }
+.pip { width: 16px; height: 16px; border-radius: 50%; border: 2px solid #34503f; box-sizing: border-box; }
+.pip.goal-me { background: var(--good); border-color: var(--good); }
+.pip.goal-ai { background: var(--bad); border-color: var(--bad); }
+.pip.stop { background: #26382e; border-color: var(--muted); }
+.score { font: 800 clamp(34px, 8vw, 52px)/1 var(--display); font-variant-numeric: tabular-nums; letter-spacing: .04em; white-space: nowrap; }
+.stage { position: relative; border-radius: 10px; overflow: hidden; background: var(--pitch); }
+#cv { display: block; width: 100%; aspect-ratio: 5 / 3; touch-action: none; cursor: crosshair; user-select: none; -webkit-user-select: none; }
+.role { font-size: 13px; color: var(--muted); min-height: 1.2em; margin-top: -3px; }
+.side.on .role { color: var(--chalk); }
+
+.setup { border: 1px solid #243a2f; border-radius: 10px; padding: 12px 14px 14px; margin: 0; min-width: 0; display: grid; gap: 14px; background: #0d1b14; }
+.setup:disabled { opacity: .55; }
+.setup legend { font: 700 14px var(--display); letter-spacing: .12em; text-transform: uppercase; color: var(--card); padding: 0 6px; }
+.setupGrid { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 14px; align-items: start; }
+#pv { width: 96px; height: 120px; border-radius: 8px; display: block; }
+.fields { display: grid; gap: 10px; min-width: 0; }
+.f { display: grid; gap: 5px; min-width: 0; font-size: 13px; color: var(--muted); }
+.f > span { font: 700 13px var(--display); letter-spacing: .1em; text-transform: uppercase; }
+.f input[type="text"], .f input[type="number"] {
+  width: 100%; box-sizing: border-box; background: #0a1510; color: var(--chalk); border: 1px solid #2c473a;
+  border-radius: 6px; padding: 8px 10px; font: 16px var(--body);
+}
+.f input:focus-visible { outline: 2px solid var(--card); outline-offset: 1px; }
+.sw { display: flex; flex-wrap: wrap; gap: 10px; padding: 3px; }
+.swatch { position: relative; cursor: pointer; }
+.swatch input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
+.swatch span { display: block; width: 28px; height: 28px; border-radius: 50%; box-shadow: 0 0 0 2px #2c473a; }
+.swatch input:checked + span { box-shadow: 0 0 0 3px var(--card); }
+.swatch input:focus-visible + span { outline: 2px solid var(--chalk); outline-offset: 4px; }
+.swatch .none { background: linear-gradient(135deg, #1a2a21 44%, #ff5b4a 44%, #ff5b4a 56%, #1a2a21 56%); }
+.seg { display: flex; border: 1px solid #2c473a; border-radius: 6px; overflow: hidden; }
+.segopt { position: relative; flex: 1; text-align: center; cursor: pointer; }
+.segopt input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
+.segopt span { display: block; padding: 9px 6px; font: 700 15px var(--display); letter-spacing: .08em; text-transform: uppercase; color: var(--chalk); }
+.segopt input:checked + span { background: var(--card); color: #1a1500; }
+.segopt input:focus-visible + span { outline: 2px solid var(--chalk); outline-offset: -3px; }
+.segopt + .segopt { border-left: 1px solid #2c473a; }
+.note { margin: 0; font-size: 14px; color: var(--muted); min-height: 2.8em; text-wrap: pretty; }
+.hint { min-height: 2.8em; text-align: center; color: var(--muted); font-size: 15px; text-wrap: balance; }
+.overlay {
+  position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 10px; padding: 14px; text-align: center; background: rgba(8, 18, 13, .86);
+}
+.overlay h1 { margin: 0; font: 800 clamp(30px, 7vw, 54px)/1 var(--display); text-transform: uppercase; letter-spacing: .03em; text-wrap: balance; }
+.overlay p { margin: 0; max-width: 44ch; color: #c5d6ca; font-size: clamp(13px, 2.6vw, 16px); text-wrap: pretty; }
+button {
+  font: 700 18px var(--display); letter-spacing: .08em; text-transform: uppercase;
+  background: var(--card); color: #1a1500; border: 0; padding: 10px 28px; border-radius: 6px; cursor: pointer; min-height: 44px;
+}
+button:hover { filter: brightness(1.08); }
+button:focus-visible { outline: 3px solid var(--chalk); outline-offset: 2px; }
+</style>
+
+<div class="wrap">
+  <div class="hud">
+    <div class="side on" id="sideMe"><span class="lbl" id="lblMe">Hráč</span><span class="role" id="roleMe"></span><div class="pips" id="pipsMe"></div></div>
+    <div class="score" id="score">0 : 0</div>
+    <div class="side right" id="sideAi"><span class="lbl" id="lblAi">Soupeř</span><span class="role" id="roleAi"></span><div class="pips" id="pipsAi"></div></div>
+  </div>
+  <div class="stage">
+    <canvas id="cv" aria-label="Fotbalová branka"></canvas>
+    <div class="overlay" id="ov">
+      <h1 id="ovT">Penaltový souboj</h1>
+      <p id="ovP">Nejdřív pětkrát střílíš ty na brankáře, kterého ovládá počítač. Potom se vystřídáte a v bráně stojíš ty. Jméno, vzhled hráče a obtížnost si nastavíš pod hřištěm.</p>
+      <button id="ovB" type="button">Začít</button>
+    </div>
+  </div>
+  <div class="hint" id="hint"></div>
+  <fieldset class="setup" id="setup">
+    <legend>Hráč a obtížnost</legend>
+    <div class="setupGrid">
+      <canvas id="pv" aria-label="Náhled hráče"></canvas>
+      <div class="fields">
+        <label class="f"><span>Jméno hráče</span><input id="pName" type="text" maxlength="14" autocomplete="off"></label>
+        <label class="f"><span>Číslo dresu</span><input id="pNum" type="number" min="1" max="99" inputmode="numeric"></label>
+        <label class="f"><span>Jméno soupeře</span><input id="oName" type="text" maxlength="14" autocomplete="off"></label>
+      </div>
+    </div>
+    <div class="f"><span>Dres</span><div class="sw" id="swShirt" role="radiogroup" aria-label="Barva dresu"></div></div>
+    <div class="f"><span>Pleť</span><div class="sw" id="swSkin" role="radiogroup" aria-label="Barva pleti"></div></div>
+    <div class="f"><span>Vlasy</span><div class="sw" id="swHair" role="radiogroup" aria-label="Vlasy"></div></div>
+    <div class="f"><span>Obtížnost</span><div class="seg" id="segDiff" role="radiogroup" aria-label="Obtížnost"></div></div>
+    <p class="note" id="setupNote"></p>
+  </fieldset>
+</div>
+
+<script>
+(() => {
+  const W = 800, H = 480;
+  const G = { x0: 200, x1: 600, y0: 110, y1: 290 };
+  const SPOT = { x: 400, y: 410 };
+  const ROUNDS = 5, RUNUP = 1.3;
+  const cv = document.getElementById('cv');
+  let ctx = cv.getContext('2d');
+  const $ = id => document.getElementById(id);
+
+  const S = {
+    mode: 'intro', role: 'shoot', round: 0, me: 0, ai: 0, logMe: [], logAi: [],
+    clock: 0, t0: 0, shot: null, aim: null, out: null, dived: false, kickT: -9, touching: false, defl: 1
+  };
+  const K = { fx: 400, fy: 250, tx: 400, ty: 250, at: 1e9, dur: .4 };
+
+  /* ---------- profil hráče a obtížnost ---------- */
+  const SHIRTS = [
+    { v: '#e8574a', n: 'Červená' }, { v: '#4a90e8', n: 'Modrá' }, { v: '#f2f6f0', n: 'Bílá' },
+    { v: '#ff9a3d', n: 'Oranžová' }, { v: '#a66cff', n: 'Fialová' }, { v: '#2ec4b6', n: 'Tyrkysová' }
+  ];
+  const SKINS = [{ v: '#f1c9a5', n: 'Světlá' }, { v: '#e0a97a', n: 'Střední' }, { v: '#b9794d', n: 'Snědá' }, { v: '#7a4a2c', n: 'Tmavá' }];
+  const HAIRS = [{ v: '#1d1a17', n: 'Černé' }, { v: '#6b4423', n: 'Hnědé' }, { v: '#d9b25f', n: 'Blond' }, { v: '#c4552b', n: 'Zrzavé' }, { v: 'none', n: 'Holá hlava' }];
+  /* read = šance, že brankář vycítí správnou stranu střely; rx/ry = dosah brankáře; pCorner = jak často soupeř mířit do rohů */
+  const DIFFS = {
+    easy: { n: 'Lehká', d: 'Brankář skoro nevycítí, kam střílíš, a hůř dosáhne. Soupeř střílí nepřesně a málo do rohů.', read: .05, gNoise: 45, rx: 50, ry: 44, delay: .2, delayVar: .1, pCorner: .35, aiNoise: 15, myRx: 70, myRy: 60 },
+    mid: { n: 'Střední', d: 'Brankář občas vycítí správnou stranu. Soupeř střílí do rohů zhruba každou druhou střelu.', read: .12, gNoise: 36, rx: 56, ry: 50, delay: .15, delayVar: .1, pCorner: .5, aiNoise: 11, myRx: 64, myRy: 56 },
+    hard: { n: 'Těžká', d: 'Brankář často vycítí stranu a dobře dosáhne. Soupeř míří přesně do rohů.', read: .22, gNoise: 28, rx: 64, ry: 56, delay: .1, delayVar: .08, pCorner: .65, aiNoise: 8, myRx: 58, myRy: 50 }
+  };
+  const P = { name: 'Hráč', opp: 'Soupeř', num: 10, shirt: SHIRTS[0].v, skin: SKINS[1].v, hair: HAIRS[0].v, diff: 'mid' };
+  const D = () => DIFFS[P.diff] || DIFFS.mid;
+  const nm = () => P.name.trim() || 'Hráč';
+  const on = () => P.opp.trim() || 'Soupeř';
+  function loadProfile() {
+    try {
+      const o = JSON.parse(localStorage.getItem('penaltyProfile') || '{}');
+      if (typeof o.name === 'string') P.name = o.name.slice(0, 14);
+      if (typeof o.opp === 'string') P.opp = o.opp.slice(0, 14);
+      if (Number.isInteger(o.num) && o.num >= 1 && o.num <= 99) P.num = o.num;
+      if (SHIRTS.some(s => s.v === o.shirt)) P.shirt = o.shirt;
+      if (SKINS.some(s => s.v === o.skin)) P.skin = o.skin;
+      if (HAIRS.some(s => s.v === o.hair)) P.hair = o.hair;
+      if (DIFFS[o.diff]) P.diff = o.diff;
+    } catch (e) { /* bez uložení to funguje taky */ }
+  }
+  function saveProfile() { try { localStorage.setItem('penaltyProfile', JSON.stringify(P)); } catch (e) { /* nic */ } }
+  function darken(hex, f) {
+    const n = parseInt(hex.slice(1), 16);
+    const c = k => Math.round(((n >> k) & 255) * f);
+    return 'rgb(' + c(16) + ',' + c(8) + ',' + c(0) + ')';
+  }
+  const myKit = keeper => ({ shirt: P.shirt, sleeve: darken(P.shirt, .82), skin: P.skin, hair: P.hair, num: P.num, glove: keeper ? '#ffffff' : null });
+  const oppKeeperKit = () => ({ shirt: '#ffd23f', sleeve: '#e0ae00', skin: '#d9a47a', hair: '#2a211b', glove: '#ffffff' });
+  const oppShooterKit = () => {
+    const c = P.shirt === '#e8574a' ? '#4a90e8' : '#e8574a';
+    return { shirt: c, sleeve: darken(c, .82), skin: '#d9a47a', hair: '#2a211b', num: 7 };
+  };
+
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const gauss = () => (Math.random() + Math.random() + Math.random() - 1.5) * 2;
+  const eo = t => 1 - Math.pow(1 - t, 2);
+
+  /* ---------- rozměry plátna ---------- */
+  function fit() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = cv.clientWidth || 800;
+    cv.width = Math.round(w * dpr);
+    cv.height = Math.round(w * H / W * dpr);
+    ctx.setTransform(cv.width / W, 0, 0, cv.height / H, 0, 0);
+  }
+  if (window.ResizeObserver) new ResizeObserver(fit).observe(cv);
+  window.addEventListener('resize', fit);
+  fit();
+
+  /* ---------- brankář ---------- */
+  function keeperPos(now) {
+    const p = clamp((now - K.at) / K.dur, 0, 1);
+    const e = eo(p);
+    const dist = Math.hypot(K.tx - 400, K.ty - 250);
+    return { x: K.fx + (K.tx - K.fx) * e, y: K.fy + (K.ty - K.fy) * e, e: e * clamp(dist / 60, 0, 1), dir: K.tx - 400 };
+  }
+  function keeperReset() { K.fx = K.tx = 400; K.fy = K.ty = 250; K.at = 1e9; }
+  function keeperDive(tx, ty, at, dur) {
+    const p = keeperPos(S.clock);
+    K.fx = p.x; K.fy = p.y; K.tx = tx; K.ty = ty; K.at = at; K.dur = dur;
+  }
+  function aiKeeper(tx, ty) {
+    const d = D();
+    let x, y;
+    /* Brankář nezná výšku střely. Nanejvýš vycítí stranu a výšku hádá. */
+    if (Math.random() < d.read) { x = tx + gauss() * d.gNoise; y = 150 + Math.random() * 120; }
+    else if (Math.random() < .15) { x = 400 + gauss() * 20; y = 230 + Math.random() * 40; }
+    else { x = 400 + (Math.random() < .5 ? -1 : 1) * (80 + Math.random() * 95); y = 150 + Math.random() * 120; }
+    keeperDive(clamp(x, 225, 575), clamp(y, 150, 272), S.clock + d.delay + Math.random() * d.delayVar, .38);
+  }
+  function aiTarget() {
+    const d = D(), r = Math.random(); let x, y;
+    if (r < d.pCorner) { x = 400 + (Math.random() < .5 ? -1 : 1) * (130 + Math.random() * 50); y = Math.random() < .55 ? 150 + Math.random() * 20 : 240 + Math.random() * 30; }
+    else if (r < d.pCorner + (1 - d.pCorner) * .65) { x = 400 + (Math.random() - .5) * 220; y = 150 + Math.random() * 120; }
+    else { x = 400 + (Math.random() - .5) * 80; y = 170 + Math.random() * 80; }
+    return { x: x + gauss() * d.aiNoise, y: y + gauss() * d.aiNoise };
+  }
+
+  /* ---------- průběh hry ---------- */
+  const hint = t => { $('hint').textContent = t; };
+
+  function renderHud() {
+    const build = (el, log, cls) => {
+      el.innerHTML = '';
+      for (let i = 0; i < ROUNDS; i++) {
+        const d = document.createElement('span');
+        const o = log[i];
+        d.className = 'pip' + (o ? (o === 'goal' ? ' ' + cls : ' stop') : '');
+        if (o) d.title = { goal: 'Gól', save: 'Chyceno', post: 'Tyč', miss: 'Mimo' }[o];
+        el.appendChild(d);
+      }
+    };
+    build($('pipsMe'), S.logMe, 'goal-me');
+    build($('pipsAi'), S.logAi, 'goal-ai');
+    $('score').textContent = S.me + ' : ' + S.ai;
+    const playing = S.mode !== 'intro' && S.mode !== 'end' && S.mode !== 'swap';
+    $('lblMe').textContent = nm();
+    $('lblAi').textContent = on();
+    $('roleMe').textContent = playing ? (S.role === 'shoot' ? 'střílí' : 'chytá') : '';
+    $('roleAi').textContent = playing ? (S.role === 'shoot' ? 'chytá' : 'střílí') : '';
+    $('sideMe').classList.toggle('on', !playing || S.role === 'shoot');
+    $('sideAi').classList.toggle('on', !playing || S.role === 'defend');
+  }
+
+  function startRound() {
+    S.shot = null; S.out = null; S.dived = false; S.aim = null; S.touching = false;
+    keeperReset();
+    const n = 'Střela ' + (S.round + 1) + ' z ' + ROUNDS + '. ';
+    if (S.role === 'shoot') {
+      S.mode = 'aim';
+      hint(n + 'Klepni do brány, kam chceš vystřelit. Čím blíž k tyči, tím větší riziko.');
+    } else {
+      S.mode = 'runup'; S.t0 = S.clock;
+      hint(n + 'Soupeř se rozbíhá. Klepni, kam se brankář vrhne.');
+    }
+    renderHud();
+  }
+
+  function startGame() {
+    S.me = 0; S.ai = 0; S.logMe = []; S.logAi = []; S.role = 'shoot'; S.round = 0;
+    setLock(true);
+    $('ov').hidden = true;
+    startRound();
+  }
+
+  function showOverlay(title, text, btn) {
+    $('ovT').textContent = title; $('ovP').textContent = text; $('ovB').textContent = btn;
+    $('ov').hidden = false; hint('');
+  }
+
+  function showSwap() {
+    S.mode = 'swap'; renderHud();
+    showOverlay('Výměna!', 'Dal jsi ' + S.me + ' z ' + ROUNDS + '. Teď stojíš v bráně ty. Klepni, kam se brankář vrhne, dřív než soupeř vystřelí.', 'Do brány');
+  }
+  function showEnd() {
+    S.mode = 'end'; renderHud(); setLock(false);
+    const t = S.me > S.ai ? 'Vyhrál jsi!' : S.me < S.ai ? 'Prohra' : 'Remíza';
+    showOverlay(t, nm() + ' dal ' + S.me + ' z ' + ROUNDS + ', ' + on() + ' dal ' + S.ai + ' z ' + ROUNDS + '. Nastavení pod hřištěm je zase odemčené.', 'Hrát znovu');
+  }
+
+  $('ovB').addEventListener('click', () => {
+    if (S.mode === 'swap') { S.role = 'defend'; S.round = 0; $('ov').hidden = true; startRound(); }
+    else startGame();
+  });
+
+  function shoot(p) {
+    let tx = clamp(p.x, G.x0 - 40, G.x1 + 40) + gauss() * 9;
+    let ty = clamp(p.y, 50, G.y1 - 6) + gauss() * 9;
+    ty = Math.min(ty, G.y1 - 3);
+    S.shot = { tx, ty, t0: S.clock, dur: .65 };
+    S.kickT = S.clock; S.mode = 'flight';
+    aiKeeper(tx, ty);
+    hint('');
+  }
+
+  function defend(p) {
+    if (S.dived || S.role !== 'defend') return;
+    if (S.mode === 'flight' && S.clock - S.shot.t0 > .2) return;
+    if (S.mode !== 'flight' && S.mode !== 'runup') return;
+    S.dived = true;
+    keeperDive(clamp(p.x, 225, 575), clamp(p.y, 150, 272), S.clock, .3);
+    hint('');
+  }
+
+  function resolve() {
+    const s = S.shot, kp = keeperPos(S.clock);
+    let out;
+    if (s.tx < G.x0 - 6 || s.tx > G.x1 + 6 || s.ty < G.y0 - 6) out = 'miss';
+    else if (s.tx < G.x0 + 6 || s.tx > G.x1 - 6 || s.ty < G.y0 + 6) out = 'post';
+    else {
+      const d = D(), rx = S.role === 'shoot' ? d.rx : d.myRx, ry = S.role === 'shoot' ? d.ry : d.myRy;
+      const dx = (s.tx - kp.x) / rx, dy = (s.ty - kp.y) / ry;
+      out = dx * dx + dy * dy < 1 ? 'save' : 'goal';
+    }
+    S.out = out;
+    S.defl = (s.tx - kp.x) >= 0 ? 1 : -1;
+    if (S.role === 'shoot') { S.logMe.push(out); if (out === 'goal') S.me++; }
+    else { S.logAi.push(out); if (out === 'goal') S.ai++; }
+    S.mode = 'result'; S.t0 = S.clock;
+    renderHud();
+  }
+
+  function next() {
+    S.round++;
+    if (S.round >= ROUNDS) { S.role === 'shoot' ? showSwap() : showEnd(); }
+    else startRound();
+  }
+
+  function update() {
+    if (S.mode === 'runup' && S.clock - S.t0 >= RUNUP) {
+      const t = aiTarget();
+      S.shot = { tx: t.x, ty: t.y, t0: S.clock, dur: .55 };
+      S.kickT = S.clock; S.mode = 'flight';
+    } else if (S.mode === 'flight' && S.clock - S.shot.t0 >= S.shot.dur) {
+      resolve();
+    } else if (S.mode === 'result' && S.clock - S.t0 >= 1.6) {
+      next();
+    }
+  }
+
+  /* ---------- vstup ---------- */
+  function pos(e) {
+    const r = cv.getBoundingClientRect();
+    return { x: (e.clientX - r.left) * W / r.width, y: (e.clientY - r.top) * H / r.height };
+  }
+  cv.addEventListener('pointerdown', e => {
+    const p = pos(e); S.aim = p;
+    if (S.mode === 'aim') {
+      if (e.pointerType === 'touch') S.touching = true; else shoot(p);
+    } else if (S.role === 'defend') defend(p);
+  });
+  cv.addEventListener('pointermove', e => { S.aim = pos(e); });
+  cv.addEventListener('pointerup', e => {
+    if (S.touching && S.mode === 'aim') shoot(pos(e));
+    S.touching = false;
+  });
+  cv.addEventListener('pointercancel', () => { S.touching = false; });
+  cv.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') S.aim = null; });
+
+  /* ---------- kreslení ---------- */
+  const crowdCols = ['rgba(233,241,231,.35)', 'rgba(255,210,63,.4)', 'rgba(255,91,74,.35)', 'rgba(143,168,154,.4)', 'rgba(67,217,138,.25)'];
+  const crowd = [];
+  for (let i = 0; i < 420; i++) crowd.push({ x: Math.random() * W, y: 8 + Math.random() * 84, c: crowdCols[(Math.random() * crowdCols.length) | 0] });
+
+  function rr(x, y, w, h, r) {
+    ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(x, y, w, h, r); else ctx.rect(x, y, w, h);
+  }
+  function line(x1, y1, x2, y2) { ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); }
+
+  function drawBg() {
+    const g = ctx.createLinearGradient(0, 0, 0, 100);
+    g.addColorStop(0, '#060d0a'); g.addColorStop(1, '#12261c');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, 100);
+    for (const c of crowd) { ctx.fillStyle = c.c; ctx.fillRect(c.x, c.y, 3, 3); }
+    ctx.fillStyle = '#0c1a13'; ctx.fillRect(0, 92, W, 6);
+    for (let i = 0, y = 98; y < H; i++) {
+      const h = 14 + i * 7;
+      ctx.fillStyle = i % 2 ? '#123a28' : '#16452f';
+      ctx.fillRect(0, y, W, h); y += h;
+    }
+    ctx.strokeStyle = 'rgba(233,241,231,.7)'; ctx.lineWidth = 3; ctx.lineCap = 'round';
+    line(40, G.y1, 760, G.y1);
+    ctx.beginPath(); ctx.moveTo(140, G.y1); ctx.lineTo(105, 348); ctx.lineTo(695, 348); ctx.lineTo(660, G.y1); ctx.stroke();
+    line(60, G.y1, -12, H); line(740, G.y1, 812, H);
+    ctx.fillStyle = 'rgba(233,241,231,.85)';
+    ctx.beginPath(); ctx.ellipse(SPOT.x, SPOT.y + 10, 8, 3.5, 0, 0, 7); ctx.fill();
+  }
+
+  function drawNet() {
+    ctx.fillStyle = 'rgba(0,0,0,.28)';
+    ctx.fillRect(G.x0, G.y0, G.x1 - G.x0, G.y1 - G.y0);
+    ctx.strokeStyle = 'rgba(233,241,231,.16)'; ctx.lineWidth = 1;
+    for (let x = G.x0 + 16; x < G.x1; x += 16) line(x, G.y0, x, G.y1);
+    for (let y = G.y0 + 14; y < G.y1; y += 14) line(G.x0, y, G.x1, y);
+  }
+  function drawPosts() {
+    ctx.strokeStyle = '#f2f6f0'; ctx.lineWidth = 8; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(G.x0, G.y1 + 2); ctx.lineTo(G.x0, G.y0); ctx.lineTo(G.x1, G.y0); ctx.lineTo(G.x1, G.y1 + 2); ctx.stroke();
+  }
+
+  function person(x, y, s, kit, o) {
+    o = o || {};
+    const ext = o.ext || 0, sw = o.swing || 0;
+    ctx.save(); ctx.translate(x, y); ctx.scale(s, s); ctx.lineCap = 'round';
+    ctx.strokeStyle = '#17221c'; ctx.lineWidth = 8;
+    ctx.beginPath();
+    ctx.moveTo(-6, -30); ctx.lineTo(-9 - ext * 6, 0);
+    ctx.moveTo(6, -30); ctx.lineTo(9 + ext * 6 + sw * 12, -sw * 20);
+    ctx.stroke();
+    const ax = 18 + ext * 22, ay = -38 - ext * 34;
+    ctx.strokeStyle = kit.sleeve; ctx.lineWidth = 7;
+    ctx.beginPath(); ctx.moveTo(-12, -56); ctx.lineTo(-ax, ay); ctx.moveTo(12, -56); ctx.lineTo(ax, ay); ctx.stroke();
+    if (kit.glove) {
+      ctx.fillStyle = kit.glove;
+      ctx.beginPath(); ctx.arc(-ax, ay, 6.5, 0, 6.3); ctx.moveTo(ax + 6.5, ay); ctx.arc(ax, ay, 6.5, 0, 6.3); ctx.fill();
+    }
+    ctx.fillStyle = kit.shirt; rr(-14, -64, 28, 36, 6); ctx.fill();
+    if (o.back && kit.num != null) {
+      ctx.fillStyle = kit.shirt === '#f2f6f0' ? '#1b2620' : 'rgba(255,255,255,.92)';
+      ctx.font = "800 20px 'Barlow Condensed', Impact, sans-serif";
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(String(kit.num), 0, -45);
+    }
+    ctx.fillStyle = kit.skin || '#e8b894'; ctx.beginPath(); ctx.arc(0, -74, 10, 0, 7); ctx.fill();
+    if (kit.hair && kit.hair !== 'none') {
+      ctx.fillStyle = kit.hair; ctx.beginPath();
+      if (o.back) ctx.arc(0, -75, 10.4, 0, 7); else ctx.arc(0, -75, 10.4, Math.PI, 0);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+
+  function drawKeeper() {
+    const k = keeperPos(S.clock);
+    const bob = k.e < .01 ? Math.sin(S.clock * 3) * 2 : 0;
+    ctx.save();
+    ctx.translate(k.x, k.y + bob);
+    ctx.rotate(clamp(k.dir / 170, -1, 1) * 1.15 * k.e);
+    person(0, 42, 1.1, S.role === 'shoot' ? oppKeeperKit() : myKit(true), { ext: .12 + k.e * .88 });
+    ctx.restore();
+  }
+
+  function drawShooter() {
+    let x = 372, y = 452, sw = 0;
+    if (S.mode === 'runup') {
+      const p = clamp((S.clock - S.t0) / RUNUP, 0, 1);
+      x = 300 + 72 * eo(p); y = 474 - 22 * eo(p);
+      sw = p < 1 ? Math.abs(Math.sin(p * 18)) * .5 : 0;
+    }
+    const kt = S.clock - S.kickT;
+    if (kt >= 0 && kt < .3) sw = Math.sin(Math.PI * kt / .3);
+    person(x, y, 1.35, S.role === 'shoot' ? myKit(false) : oppShooterKit(), { swing: sw, back: true });
+  }
+
+  function drawBall(x, y, r, gy) {
+    ctx.fillStyle = 'rgba(0,0,0,.28)';
+    ctx.beginPath(); ctx.ellipse(x, gy + r * .8, r * 1.05, r * .38, 0, 0, 7); ctx.fill();
+    ctx.fillStyle = '#f7f9f6'; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill();
+    ctx.strokeStyle = '#1b2620'; ctx.lineWidth = Math.max(1, r * .1); ctx.stroke();
+    const a = S.clock * 9;
+    ctx.fillStyle = '#1b2620';
+    ctx.beginPath(); ctx.arc(x + Math.cos(a) * r * .35, y + Math.sin(a) * r * .35, r * .32, 0, 7); ctx.fill();
+  }
+
+  function drawBallState() {
+    const s = S.shot;
+    if (!s || S.mode === 'aim' || S.mode === 'runup' || S.mode === 'swap' || S.mode === 'intro' || S.mode === 'end') {
+      drawBall(SPOT.x, SPOT.y, 16, SPOT.y); return;
+    }
+    if (S.mode === 'flight') {
+      const t = clamp((S.clock - s.t0) / s.dur, 0, 1), e = 1 - Math.pow(1 - t, 1.6);
+      const bx = SPOT.x + (s.tx - SPOT.x) * e, by = SPOT.y + (s.ty - SPOT.y) * e;
+      drawBall(bx, by - Math.sin(Math.PI * t) * 38, 16 - 8 * e, by); return;
+    }
+    const u = clamp((S.clock - S.t0) / .5, 0, 1);
+    let x = s.tx, y = s.ty, r = 8;
+    if (S.out === 'save') { x += S.defl * 70 * u; y += 70 * u * u; r = 8 + 3 * u; }
+    else if (S.out === 'post') { x += (s.tx < 400 ? -1 : 1) * 25 * u; y += 55 * u; r = 8 + 6 * u; }
+    else if (S.out === 'miss') { x += (s.tx - 400) * .15 * u; y -= 20 * u; r = 8 - 2 * u; }
+    else { y += 24 * eo(u); }
+    drawBall(x, y, r, y);
+  }
+
+  function drawCross() {
+    if (S.mode !== 'aim' || !S.aim) return;
+    const { x, y } = S.aim;
+    ctx.strokeStyle = '#ffd23f'; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.arc(x, y, 15, 0, 7); ctx.stroke();
+    line(x - 24, y, x - 8, y); line(x + 8, y, x + 24, y); line(x, y - 24, x, y - 8); line(x, y + 8, x, y + 24);
+  }
+
+  function drawBanner() {
+    if (S.mode !== 'result') return;
+    const sh = S.role === 'shoot', o = S.out;
+    const txt = (sh ? { goal: 'GÓL!', save: 'CHYTIL!', post: 'TYČ!', miss: 'MIMO!' } : { goal: 'GÓL PRO SOUPEŘE', save: 'CHYTILS!', post: 'TYČ!', miss: 'MIMO!' })[o];
+    const good = sh ? o === 'goal' : o !== 'goal';
+    const u = clamp((S.clock - S.t0) / .25, 0, 1);
+    ctx.save();
+    ctx.globalAlpha = u; ctx.translate(400, 352); ctx.scale(1 + .25 * (1 - u), 1 + .25 * (1 - u));
+    ctx.font = "800 72px 'Barlow Condensed', Impact, 'Arial Narrow', sans-serif";
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.lineWidth = 8; ctx.lineJoin = 'round'; ctx.strokeStyle = 'rgba(6,14,10,.85)'; ctx.strokeText(txt, 0, 0);
+    ctx.fillStyle = good ? '#43d98a' : '#ff5b4a'; ctx.fillText(txt, 0, 0);
+    ctx.restore();
+  }
+
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+    drawBg(); drawNet(); drawKeeper(); drawPosts(); drawShooter(); drawBallState(); drawCross(); drawBanner();
+  }
+
+  let last = performance.now();
+  function frame(now) {
+    const dt = Math.min(.05, (now - last) / 1000); last = now;
+    S.clock += dt; update(); draw();
+    requestAnimationFrame(frame);
+  }
+  /* ---------- nastavení hráče ---------- */
+  function updateNote() {
+    $('setupNote').textContent = $('setup').disabled ? 'Nastavení se odemkne po zápase.' : D().d;
+  }
+  function setLock(l) { $('setup').disabled = l; updateNote(); }
+
+  function drawPreview() {
+    const pv = $('pv'), dpr = Math.min(window.devicePixelRatio || 1, 2);
+    pv.width = 96 * dpr; pv.height = 120 * dpr;
+    const pc = pv.getContext('2d');
+    pc.setTransform(dpr, 0, 0, dpr, 0, 0);
+    pc.fillStyle = '#16452f'; pc.fillRect(0, 0, 96, 120);
+    pc.fillStyle = '#123a28'; pc.fillRect(0, 62, 96, 30);
+    const prev = ctx; ctx = pc;
+    person(48, 110, 1.3, myKit(false), { back: true });
+    ctx = prev;
+  }
+
+  function changed() {
+    saveProfile(); renderHud(); drawPreview(); updateNote();
+  }
+
+  function mkSwatches(host, opts, key) {
+    host.innerHTML = '';
+    opts.forEach(o => {
+      const l = document.createElement('label'); l.className = 'swatch'; l.title = o.n;
+      const i = document.createElement('input');
+      i.type = 'radio'; i.name = 'sw-' + key; i.value = o.v; i.checked = P[key] === o.v;
+      i.setAttribute('aria-label', o.n);
+      const s = document.createElement('span');
+      if (o.v === 'none') s.className = 'none'; else s.style.background = o.v;
+      l.append(i, s); host.appendChild(l);
+      i.addEventListener('change', () => { P[key] = o.v; changed(); });
+    });
+  }
+
+  function initSetup() {
+    loadProfile();
+    $('pName').value = P.name; $('pNum').value = P.num; $('oName').value = P.opp;
+    mkSwatches($('swShirt'), SHIRTS, 'shirt');
+    mkSwatches($('swSkin'), SKINS, 'skin');
+    mkSwatches($('swHair'), HAIRS, 'hair');
+    const seg = $('segDiff'); seg.innerHTML = '';
+    Object.keys(DIFFS).forEach(k => {
+      const l = document.createElement('label'); l.className = 'segopt';
+      const i = document.createElement('input');
+      i.type = 'radio'; i.name = 'diff'; i.value = k; i.checked = P.diff === k;
+      const s = document.createElement('span'); s.textContent = DIFFS[k].n;
+      l.append(i, s); seg.appendChild(l);
+      i.addEventListener('change', () => { P.diff = k; changed(); });
+    });
+    $('pName').addEventListener('input', e => { P.name = e.target.value.slice(0, 14); changed(); });
+    $('oName').addEventListener('input', e => { P.opp = e.target.value.slice(0, 14); changed(); });
+    $('pNum').addEventListener('input', e => {
+      const v = parseInt(e.target.value, 10);
+      if (v >= 1 && v <= 99) { P.num = v; changed(); }
+    });
+    $('pNum').addEventListener('blur', e => { e.target.value = P.num; });
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(drawPreview);
+    changed();
+  }
+
+  initSetup();
+  requestAnimationFrame(frame);
+})();
+</script>
+
+</body></html>

@@ -1,0 +1,156 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Hard Flag Quiz</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Layout: single centered column, flag stage on top, answer list below, results replace the stage */
+:root{--bg:#f3f5f8;--surface:#ffffff;--fg:#14202e;--muted:#5d6b7c;--line:#d9e0e8;--accent:#1b5fd6;--on-accent:#ffffff;--good:#18794e;--good-bg:#e2f4ea;--bad:#b3261e;--bad-bg:#fbe7e5;--stage:#e6ebf2;
+--display:'Space Grotesk',system-ui,sans-serif;--body:'Inter',system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e141c;--surface:#171f2a;--fg:#e8edf3;--muted:#98a5b5;--line:#2a3544;--accent:#6ea2ff;--on-accent:#0e141c;--good:#5fd49a;--good-bg:#12372a;--bad:#ff8f87;--bad-bg:#3d1c1a;--stage:#1d2734;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e141c;--surface:#171f2a;--fg:#e8edf3;--muted:#98a5b5;--line:#2a3544;--accent:#6ea2ff;--on-accent:#0e141c;--good:#5fd49a;--good-bg:#12372a;--bad:#ff8f87;--bad-bg:#3d1c1a;--stage:#1d2734;color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:16px;line-height:1.5;padding-block:24px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+main{max-width:480px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+header{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+h1{font-family:var(--display);font-size:1.35rem;font-weight:700;margin:0;text-wrap:balance}
+.meta{color:var(--muted);font-size:.85rem;font-variant-numeric:tabular-nums;white-space:nowrap}
+.bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent);width:0;transition:width .3s}
+.stage{background:var(--stage);border-radius:16px;padding:28px 16px;text-align:center}
+.flag{font-size:clamp(80px,26vw,120px);line-height:1.1;font-family:'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif}
+.prompt{color:var(--muted);font-size:.9rem;margin-top:8px}
+.opts{display:grid;gap:8px}
+button{font:inherit;color:var(--fg);background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 14px;min-height:48px;text-align:left;cursor:pointer}
+button:hover{border-color:var(--accent)}
+button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.modes button{text-align:center;min-height:40px;padding:8px;font-size:.9rem}
+.modes button.on{background:var(--accent);color:var(--on-accent);border-color:var(--accent);font-weight:600}
+button.good{background:var(--good-bg);border-color:var(--good);color:var(--good)}
+button.bad{background:var(--bad-bg);border-color:var(--bad);color:var(--bad)}
+button.primary{background:var(--accent);color:var(--on-accent);border-color:var(--accent);text-align:center;font-weight:600}
+.fb{min-height:1.5em;font-weight:600}
+.fb.good{color:var(--good)}.fb.bad{color:var(--bad)}
+.result{text-align:center;padding:12px 0}
+.big{font-family:var(--display);font-size:3.5rem;font-weight:700;font-variant-numeric:tabular-nums;line-height:1}
+.rank{font-family:var(--display);font-size:1.2rem;margin-top:8px}
+.best{color:var(--muted);font-size:.9rem;margin-top:4px}
+.miss{display:grid;gap:6px;margin-top:16px;text-align:left}
+.miss div{display:flex;gap:12px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px 12px;min-width:0}
+.miss span:first-child{font-size:1.8rem}
+.miss span:last-child{min-width:0;overflow-wrap:anywhere;font-size:.9rem}
+.note{color:var(--muted);font-size:.8rem;text-align:center}
+[hidden]{display:none!important}
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@500;700&display=swap">
+<main>
+<header><h1>Hard Flag Quiz</h1><span class="meta" id="meta"></span></header>
+<div class="modes"><button id="m-easy" class="on" type="button">Easy · 10 flags</button><button id="m-hard" type="button">Hard · 20 flags</button></div>
+<div class="bar"><i id="prog"></i></div>
+<section id="play">
+<div class="stage"><div class="flag" id="flag" role="img" aria-label="Flag to identify"></div><div class="prompt">Which country or territory is this?</div></div>
+<div class="opts" id="opts" style="margin-top:16px"></div>
+<div class="fb" id="fb" style="margin-top:12px"></div>
+<button class="primary" id="next" hidden style="width:100%;margin-top:4px"></button>
+</section>
+<section id="end" hidden>
+<div class="result"><div class="meta">Final score</div><div class="big" id="score"></div><div class="rank" id="rank"></div><div class="best" id="best"></div></div>
+<button class="primary" id="again" style="width:100%">Play again</button>
+<div class="miss" id="miss"></div>
+</section>
+<p class="note">If flags appear as letter pairs, your device doesn't show flag emoji. Try a phone or Mac.</p>
+</main>
+<script>
+var POOL=[
+["🇹🇩","Chad",["Romania","Andorra","Moldova"]],
+["🇲🇨","Monaco",["Indonesia","Poland","Singapore"]],
+["🇸🇳","Senegal",["Mali","Cameroon","Guinea"]],
+["🇬🇳","Guinea",["Mali","Bolivia","Lithuania"]],
+["🇱🇺","Luxembourg",["Netherlands","Yemen","Paraguay"]],
+["🇸🇮","Slovenia",["Slovakia","Serbia","Russia"]],
+["🇧🇹","Bhutan",["Tonga","Albania","Montenegro"]],
+["🇲🇿","Mozambique",["Zimbabwe","Angola","Malawi"]],
+["🇸🇿","Eswatini",["Lesotho","Botswana","Malawi"]],
+["🇧🇳","Brunei",["Malaysia","Oman","Nepal"]],
+["🇨🇨","Cocos (Keeling) Islands",["Christmas Island","Norfolk Island","Cook Islands"]],
+["🇹🇰","Tokelau",["Tuvalu","Kiribati","Niue"]],
+["🇻🇺","Vanuatu",["Solomon Islands","Papua New Guinea","Fiji"]],
+["🇽🇰","Kosovo",["Bosnia and Herzegovina","Montenegro","Albania"]],
+["🇪🇭","Western Sahara",["Palestine","Jordan","Sudan"]],
+["🇦🇽","Åland Islands",["Faroe Islands","Iceland","Finland"]],
+["🇫🇴","Faroe Islands",["Iceland","Norway","Åland Islands"]],
+["🇲🇬","Madagascar",["Mauritius","Italy","Ivory Coast"]],
+["🇹🇻","Tuvalu",["Fiji","Cook Islands","Samoa"]],
+["🇹🇹","Trinidad and Tobago",["Jamaica","Dominica","Saint Lucia"]],
+["🇨🇻","Cabo Verde",["São Tomé and Príncipe","Comoros","Seychelles"]],
+["🇳🇫","Norfolk Island",["Nigeria","Cocos (Keeling) Islands","Christmas Island"]],
+["🇰🇲","Comoros",["Cabo Verde","Djibouti","Mauritius"]],
+["🇸🇹","São Tomé and Príncipe",["Guinea-Bissau","Cabo Verde","Equatorial Guinea"]],
+["🇵🇼","Palau",["Japan","Bangladesh","Marshall Islands"]],
+["🇧🇩","Bangladesh",["Palau","Japan","Maldives"]]
+];
+var EASY=[
+["🇫🇷","France",["Japan","Brazil","Egypt"]],
+["🇯🇵","Japan",["Canada","Switzerland","Greece"]],
+["🇨🇦","Canada",["Peru","Austria","Denmark"]],
+["🇧🇷","Brazil",["Argentina","Portugal","Mexico"]],
+["🇬🇧","United Kingdom",["Australia","United States","New Zealand"]],
+["🇺🇸","United States",["Liberia","Malaysia","Cuba"]],
+["🇮🇹","Italy",["Ireland","Mexico","Hungary"]],
+["🇩🇪","Germany",["Belgium","Spain","Sweden"]],
+["🇪🇸","Spain",["Portugal","Colombia","Poland"]],
+["🇨🇭","Switzerland",["Denmark","Tonga","Georgia"]],
+["🇸🇪","Sweden",["Finland","Norway","Ukraine"]],
+["🇮🇳","India",["Ireland","Niger","Ivory Coast"]],
+["🇨🇳","China",["Vietnam","Turkey","Morocco"]],
+["🇰🇷","South Korea",["Japan","Thailand","Taiwan"]],
+["🇦🇺","Australia",["New Zealand","Fiji","United Kingdom"]],
+["🇿🇦","South Africa",["Kenya","Nigeria","Jamaica"]],
+["🇹🇷","Turkey",["Tunisia","Pakistan","Algeria"]],
+["🇬🇷","Greece",["Finland","Israel","Uruguay"]],
+["🇯🇲","Jamaica",["South Africa","Kenya","Guyana"]],
+["🇦🇷","Argentina",["Uruguay","Honduras","Greece"]]
+];
+var mode='easy',N=10,$=function(i){return document.getElementById(i)};
+var order,idx,score,locked,missed;
+function sh(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
+function getBest(){try{return parseInt(localStorage.getItem('flagquiz-best-'+mode),10)||0}catch(e){return 0}}
+function setBest(v){try{localStorage.setItem('flagquiz-best-'+mode,String(v))}catch(e){}}
+function setMode(m){mode=m;N=m==='easy'?10:20;$('m-easy').className=m==='easy'?'on':'';$('m-hard').className=m==='hard'?'on':'';start()}
+$('m-easy').onclick=function(){setMode('easy')};
+$('m-hard').onclick=function(){setMode('hard')};
+function start(){order=(mode==='easy'?EASY:POOL).slice(0,N);idx=0;score=0;missed=[];$('play').hidden=false;$('end').hidden=true;show()}
+function show(){
+var q=order[idx];locked=false;
+$('meta').textContent='Question '+(idx+1)+' of '+N+' · Score '+score;
+$('prog').style.width=Math.round(idx/N*100)+'%';
+$('flag').textContent=q[0];$('fb').textContent='';$('fb').className='fb';$('next').hidden=true;
+var box=$('opts');box.innerHTML='';
+(function(){var a=q[2].slice();a.splice((idx*3+1)%4,0,q[1]);return a})().forEach(function(o){
+var b=document.createElement('button');b.textContent=o;
+b.onclick=function(){
+if(locked)return;locked=true;
+var ok=o===q[1];if(ok)score++;else missed.push(q);
+Array.prototype.forEach.call(box.children,function(c){
+if(c.textContent===q[1])c.className='good';else if(c===b)c.className='bad'});
+$('fb').textContent=ok?'Correct':'It was '+q[1];$('fb').className='fb '+(ok?'good':'bad');
+$('meta').textContent='Question '+(idx+1)+' of '+N+' · Score '+score;
+$('next').textContent=idx===N-1?'See results':'Next flag';$('next').hidden=false;$('next').focus()};
+box.appendChild(b)})
+}
+$('next').onclick=function(){idx++;if(idx>=N)finish();else show()};
+function finish(){
+$('play').hidden=true;$('end').hidden=false;$('prog').style.width='100%';
+$('meta').textContent='Complete';
+$('score').textContent=score+' / '+N;
+var pct=score/N;
+$('rank').textContent=pct>=.9?'Vexillology legend':pct>=.7?'Flag expert':pct>=.45?'Solid, with gaps':'Keep studying';
+var prev=getBest();
+$('best').textContent=score>prev?'New personal best':'Personal best: '+prev+' / '+N;
+if(score>prev)setBest(score);
+var m=$('miss');m.innerHTML='';
+missed.forEach(function(q){var d=document.createElement('div'),a=document.createElement('span'),b=document.createElement('span');a.textContent=q[0];b.textContent=q[1];d.appendChild(a);d.appendChild(b);m.appendChild(d)})
+}
+$('again').onclick=start;
+start();
+</script>
+
+</body></html>
