@@ -1,5 +1,22 @@
 [
   {
+    "id": "carovy-bezec",
+    "nazev": "Čárový běžec",
+    "popis": "Panáček z čar běží krajinou a přeskakuje překážky. Každý level rychleji.",
+    "stitky": [
+      "Akční",
+      "Na mobil"
+    ],
+    "barva": "#FFF1C2",
+    "pridano": "2026-12-13",
+    "jakHrat": "Panáček běží sám. Přeskakuj kameny, překážky a bodce a podlézej zavěšené trámy. Od 3. levelu přibudou vysoké zdi – na ty potřebuješ dvojitý skok. Po každých deseti překážkách postoupíš do dalšího levelu a krajina se změní.",
+    "ovladani": [
+      "Na mobilu: ťukni na pravou půlku = skok, dvakrát rychle = vyšší skok",
+      "Podrž levou půlku = skrčit se",
+      "Na počítači: ↑ nebo mezerník = skok, ↓ = skrčit se, P = pauza, M = zvuk"
+    ]
+  },
+  {
     "id": "beatspike",
     "nazev": "Beatspike",
     "popis": "Skákej v rytmu přes ostny. Šest neonových úrovní. V angličtině.",
