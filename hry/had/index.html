@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>Had</title>
+<style>
+html,body{margin:0;height:100%;background:#1E2246;color:#fff;font-family:Nunito,system-ui,sans-serif;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+#hra{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;gap:10px;padding:10px;box-sizing:border-box}
+#hud{display:flex;gap:18px;font-weight:800;font-size:17px;color:#C9CEEA}
+#hud b{color:#fff}
+canvas{display:block;border-radius:14px;background:#262B57}
+#zprava{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;background:rgba(30,34,70,.72);cursor:pointer;padding:20px}
+#zprava strong{font-family:Fredoka,Nunito,sans-serif;font-size:34px}
+#zprava span{font-size:17px;font-weight:700;color:#C9CEEA}
+#zprava[hidden]{display:none}
+</style>
+</head>
+<body>
+<div id="hra">
+  <div id="hud">Skóre <b id="skore">0</b> · Rekord <b id="rekord">0</b></div>
+  <canvas id="platno" aria-label="Hrací plocha"></canvas>
+</div>
+<div id="zprava"><strong>Had</strong><span>Ťukni nebo zmáčkni mezerník a začni</span></div>
+<script>
+const N = 16;
+const platno = document.getElementById('platno'), ctx = platno.getContext('2d');
+const zprava = document.getElementById('zprava');
+const elSkore = document.getElementById('skore'), elRekord = document.getElementById('rekord');
+let rekord = 0; try { rekord = +localStorage.getItem('had-rekord') || 0; } catch (e) {}
+elRekord.textContent = rekord;
+let had, smer, dalsiSmer, jablko, skore, bezi = false, konec = true, casovac = null, bunka = 20;
+
+function velikost() {
+  const w = window.innerWidth - 20, h = window.innerHeight - 60;
+  bunka = Math.max(10, Math.floor(Math.min(w, h) / N));
+  const dpr = window.devicePixelRatio || 1;
+  platno.style.width = platno.style.height = bunka * N + 'px';
+  platno.width = platno.height = bunka * N * dpr;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  kresli();
+}
+function noveJablko() {
+  do { jablko = { x: Math.floor(Math.random() * N), y: Math.floor(Math.random() * N) }; }
+  while (had.some(c => c.x === jablko.x && c.y === jablko.y));
+}
+function novaHra() {
+  had = [{ x: 5, y: 8 }, { x: 4, y: 8 }, { x: 3, y: 8 }];
+  smer = dalsiSmer = { x: 1, y: 0 };
+  skore = 0; elSkore.textContent = 0; konec = false;
+  noveJablko(); pokracuj();
+}
+function rychlost() { return Math.max(70, 150 - skore * 4); }
+function pokracuj() { bezi = true; zprava.hidden = true; clearTimeout(casovac); casovac = setTimeout(krok, rychlost()); }
+function pauza() {
+  if (konec) return;
+  bezi = false; clearTimeout(casovac);
+  zprava.innerHTML = '<strong>Pauza</strong><span>Ťukni a pokračuj</span>'; zprava.hidden = false;
+}
+function krok() {
+  smer = dalsiSmer;
+  const hlava = { x: had[0].x + smer.x, y: had[0].y + smer.y };
+  const naraz = hlava.x < 0 || hlava.y < 0 || hlava.x >= N || hlava.y >= N ||
+    had.slice(0, -1).some(c => c.x === hlava.x && c.y === hlava.y);
+  if (naraz) return prohra();
+  had.unshift(hlava);
+  if (hlava.x === jablko.x && hlava.y === jablko.y) {
+    skore++; elSkore.textContent = skore;
+    if (had.length === N * N) return prohra(true);
+    noveJablko();
+    if (navigator.vibrate) navigator.vibrate(15);
+  } else had.pop();
+  kresli();
+  casovac = setTimeout(krok, rychlost());
+}
+function prohra(vyhra) {
+  bezi = false; konec = true;
+  if (skore > rekord) { rekord = skore; elRekord.textContent = rekord; try { localStorage.setItem('had-rekord', rekord); } catch (e) {} }
+  kresli();
+  zprava.innerHTML = `<strong>${vyhra ? 'Vyhrál jsi!' : 'Konec hry'}</strong><span>Skóre ${skore}${skore && skore === rekord ? ' – nový rekord!' : ''}</span><span>Ťukni a hraj znovu</span>`;
+  zprava.hidden = false;
+}
+function kresli() {
+  const s = bunka, v = s * N;
+  ctx.clearRect(0, 0, v, v);
+  ctx.strokeStyle = '#30366A'; ctx.lineWidth = 1;
+  for (let i = 1; i < N; i++) {
+    ctx.beginPath(); ctx.moveTo(i * s + .5, 0); ctx.lineTo(i * s + .5, v); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(0, i * s + .5); ctx.lineTo(v, i * s + .5); ctx.stroke();
+  }
+  if (!had) return;
+  ctx.fillStyle = '#FF7A45';
+  ctx.beginPath(); ctx.arc(jablko.x * s + s / 2, jablko.y * s + s / 2, s * .38, 0, Math.PI * 2); ctx.fill();
+  had.forEach((c, i) => {
+    ctx.fillStyle = i === 0 ? '#FFC83D' : '#8FA4FF';
+    const m = i === 0 ? 1 : 2;
+    ctx.beginPath(); ctx.roundRect(c.x * s + m, c.y * s + m, s - 2 * m, s - 2 * m, s * .3); ctx.fill();
+  });
+}
+function zmenSmer(x, y) {
+  if (!bezi) return;
+  if (smer.x === -x && smer.y === -y) return;
+  if (smer.x === x && smer.y === y) return;
+  dalsiSmer = { x, y };
+}
+function akce() { if (konec) novaHra(); else if (!bezi) pokracuj(); }
+const klavesy = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0], w: [0, -1], s: [0, 1], a: [-1, 0], d: [1, 0] };
+document.addEventListener('keydown', e => {
+  const k = klavesy[e.key.length === 1 ? e.key.toLowerCase() : e.key];
+  if (k) { e.preventDefault(); if (!bezi) akce(); zmenSmer(...k); }
+  else if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); bezi ? pauza() : akce(); }
+});
+zprava.addEventListener('click', akce);
+let dotyk = null;
+document.addEventListener('touchstart', e => { dotyk = { x: e.touches[0].clientX, y: e.touches[0].clientY }; }, { passive: true });
+document.addEventListener('touchmove', e => {
+  if (!dotyk) return; e.preventDefault();
+  const dx = e.touches[0].clientX - dotyk.x, dy = e.touches[0].clientY - dotyk.y;
+  if (Math.max(Math.abs(dx), Math.abs(dy)) < 24) return;
+  Math.abs(dx) > Math.abs(dy) ? zmenSmer(Math.sign(dx), 0) : zmenSmer(0, Math.sign(dy));
+  dotyk = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+}, { passive: false });
+document.addEventListener('touchend', () => { dotyk = null; });
+document.addEventListener('visibilitychange', () => { if (document.hidden && bezi) pauza(); });
+window.addEventListener('resize', velikost);
+if (!CanvasRenderingContext2D.prototype.roundRect) CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h) { this.rect(x, y, w, h); };
+had = [{ x: 5, y: 8 }, { x: 4, y: 8 }, { x: 3, y: 8 }]; jablko = { x: 11, y: 8 };
+velikost();
+</script>
+</body>
+</html>

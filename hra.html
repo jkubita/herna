@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hra – Jáchymova herna</title>
+<meta name="theme-color" content="#F7F5EF">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="ikona-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styl.css">
+<style>
+.lista{display:flex;align-items:center;gap:12px;padding:12px 0}
+.lista h1{flex:1;font-size:26px;line-height:1.1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lista .logo{display:none}
+.rozlozeni{display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start;padding-bottom:40px}
+.hlavni{flex:999 1 600px;min-width:0;display:flex;flex-direction:column;gap:12px}
+.bok{flex:1 1 280px;display:flex;flex-direction:column;gap:16px}
+.jeviste{position:relative;height:calc(100svh - 150px);min-height:340px;max-height:760px;border-radius:22px;background:#1E2246;overflow:hidden}
+.jeviste iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#1E2246}
+.start{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px;text-align:center;
+  background-image:linear-gradient(#3A3F6E 1px,transparent 1px),linear-gradient(90deg,#3A3F6E 1px,transparent 1px);background-size:20px 20px;background-color:#1E2246}
+.start .btn{min-height:60px;padding:0 30px;font-size:20px;border-radius:16px}
+.start[hidden]{display:none}
+.start small{font-size:15px;font-weight:700;color:#C9CEEA}
+.zavrit{display:none;position:absolute;top:max(10px,env(safe-area-inset-top));right:10px;z-index:3;background:rgba(255,255,255,.92)}
+.nastroje{display:flex;gap:10px}
+.nastroje .btn{flex:1;padding:0 8px;min-height:48px;gap:6px;white-space:nowrap;font-size:14px}
+.box{background:#fff;border-radius:18px;padding:18px 20px;display:flex;flex-direction:column;gap:10px;box-shadow:var(--stin)}
+.box h2{font-size:20px}
+.box p{margin:0;color:var(--text2)}
+.box ul{margin:0;padding-left:20px;color:var(--text2)}
+.mini{display:flex;align-items:center;gap:12px;padding:8px;border-radius:14px;text-decoration:none;font-weight:800}
+.mini:hover{background:var(--pozadi)}
+.mini span{width:52px;height:52px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex:none}
+.mini img{width:34px;height:34px}
+.celo .jeviste{position:fixed;inset:0;z-index:50;height:auto;max-height:none;min-height:0;border-radius:0}
+.celo .zavrit{display:inline-flex}
+.celo{overflow:hidden}
+@media (min-width:720px){
+  .lista{padding:24px 0 16px}
+  .lista .logo{display:flex}
+  .lista h1{font-size:44px;flex:none;order:3;width:100%}
+  .lista{flex-wrap:wrap}
+  #celo{margin-left:auto}
+  .jeviste{height:auto;aspect-ratio:4/3;max-height:none}
+  .nastroje .btn{flex:none;padding:0 18px}
+  .bok{padding-top:0}
+}
+</style>
+</head>
+<body>
+<div class="obal">
+<header class="lista">
+  <a href="./" class="ikona-btn" aria-label="Zpět na všechny hry"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></a>
+  <a href="./" class="logo"><img src="logo.svg" alt="" width="44" height="44"><span>Jáchymova herna</span></a>
+  <h1 id="nazev">Hra</h1>
+  <button class="ikona-btn" id="celo" type="button" aria-label="Celá obrazovka"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+</header>
+
+<div class="rozlozeni">
+  <main class="hlavni">
+    <div class="jeviste" id="jeviste">
+      <div class="start" id="start">
+        <button class="btn btn-hlavni" id="spustit" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12-7.5z" fill="currentColor"/></svg>Spustit hru</button>
+        <small id="tip"></small>
+      </div>
+      <button class="ikona-btn zavrit" id="zavrit" type="button" aria-label="Zavřít celou obrazovku"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <div class="nastroje">
+      <button class="btn btn-svetle" id="znovu" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.5-5.8M4 4v5h5"/></svg>Znovu</button>
+      <button class="btn btn-svetle" id="sdilet" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.2 10.8l7.6-4.4M8.2 13.2l7.6 4.4"/></svg><span id="sdilet-text">Sdílet</span></button>
+      <a class="btn btn-svetle" href="#jak-hrat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>Jak hrát</a>
+    </div>
+  </main>
+
+  <aside class="bok">
+    <section class="box" id="jak-hrat"><h2>Jak hrát</h2><p id="popis"></p></section>
+    <section class="box" id="ovladani-box"><h2>Ovládání</h2><ul id="ovladani"></ul></section>
+    <section class="box" style="gap:4px"><h2 style="margin-bottom:6px">Další hry</h2><div id="dalsi"></div></section>
+  </aside>
+</div>
+</div>
+
+<script>
+(async function () {
+  const id = new URLSearchParams(location.search).get('id');
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  let hry = [];
+  try { hry = await (await fetch('hry.json', { cache: 'no-cache' })).json(); } catch (e) {}
+  const hra = hry.find(h => h.id === id);
+  const jeviste = document.getElementById('jeviste');
+  const start = document.getElementById('start');
+
+  if (!hra) {
+    document.getElementById('nazev').textContent = 'Hra nenalezena';
+    start.innerHTML = '<a class="btn btn-hlavni" href="./">Zpět na všechny hry</a>';
+    document.querySelector('.bok').remove();
+    document.querySelector('.nastroje').remove();
+    return;
+  }
+
+  document.title = hra.nazev + ' – Jáchymova herna';
+  document.getElementById('nazev').textContent = hra.nazev;
+  document.getElementById('popis').textContent = hra.jakHrat || hra.popis || '';
+  document.getElementById('tip').textContent = (hra.ovladani || []).find(o => /mobil|ťukni|prst/i.test(o)) || '';
+  const ov = hra.ovladani || [];
+  if (ov.length) document.getElementById('ovladani').innerHTML = ov.map(o => `<li>${esc(o)}</li>`).join('');
+  else document.getElementById('ovladani-box').remove();
+
+  const dalsi = hry.filter(h => h.id !== id).sort(() => Math.random() - .5).slice(0, 3);
+  document.getElementById('dalsi').innerHTML = dalsi.map(h => `<a class="mini" href="hra.html?id=${encodeURIComponent(h.id)}">
+    <span style="background:${esc(h.barva)}"><img src="hry/${esc(h.id)}/ikona.svg" alt="" onerror="this.remove()"></span>${esc(h.nazev)}</a>`).join('');
+
+  let iframe = null;
+  function spust() {
+    if (iframe) iframe.remove();
+    iframe = document.createElement('iframe');
+    iframe.src = 'hry/' + encodeURIComponent(hra.id) + '/index.html';
+    iframe.title = hra.nazev;
+    iframe.allow = 'fullscreen; autoplay';
+    iframe.addEventListener('load', () => { try { iframe.contentWindow.focus(); } catch (e) {} });
+    jeviste.insertBefore(iframe, start);
+    start.hidden = true;
+  }
+  document.getElementById('spustit').addEventListener('click', spust);
+  document.getElementById('znovu').addEventListener('click', spust);
+
+  // Celá obrazovka – funguje i na iPhonu (bez Fullscreen API)
+  function celo(zap) {
+    document.body.classList.toggle('celo', zap);
+    if (zap) {
+      if (!iframe) spust();
+      if (jeviste.requestFullscreen) jeviste.requestFullscreen().catch(() => {});
+    } else if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+    setTimeout(() => { try { iframe && iframe.contentWindow.focus(); } catch (e) {} }, 100);
+  }
+  document.getElementById('celo').addEventListener('click', () => celo(true));
+  document.getElementById('zavrit').addEventListener('click', () => celo(false));
+  document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement) document.body.classList.remove('celo'); });
+
+  // Sdílení
+  document.getElementById('sdilet').addEventListener('click', async () => {
+    const data = { title: hra.nazev + ' – Jáchymova herna', url: location.href };
+    if (navigator.share) { try { await navigator.share(data); } catch (e) {} return; }
+    try { await navigator.clipboard.writeText(location.href);
+      const t = document.getElementById('sdilet-text'); t.textContent = 'Zkopírováno';
+      setTimeout(() => t.textContent = 'Sdílet', 2000);
+    } catch (e) {}
+  });
+})();
+</script>
+</body>
+</html>

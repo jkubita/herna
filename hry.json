@@ -1,0 +1,50 @@
+[
+  {
+    "id": "had",
+    "nazev": "Had",
+    "popis": "Sbírej jablka a nenaraz do vlastního ocasu.",
+    "stitky": [
+      "Akční",
+      "Na mobil"
+    ],
+    "barva": "#DCE4FF",
+    "pridano": "2026-12-13",
+    "jakHrat": "Řiď hada po hřišti a sbírej jablka. Každé jablko ho prodlouží. Nesmíš narazit do zdi ani do vlastního ocasu.",
+    "ovladani": [
+      "Šipky nebo W A S D – změna směru",
+      "Mezerník – pauza",
+      "Na mobilu přejeď prstem"
+    ]
+  },
+  {
+    "id": "pexeso",
+    "nazev": "Pexeso",
+    "popis": "Najdi všechny dvojice co nejrychleji.",
+    "stitky": [
+      "Logické",
+      "Na mobil"
+    ],
+    "barva": "#FFE3D6",
+    "pridano": "2026-12-12",
+    "jakHrat": "Otáčej po dvou kartičkách. Když najdeš dvojici, zůstane otočená. Vyhraješ, až najdeš všechny – zkus to na co nejméně tahů.",
+    "ovladani": [
+      "Klikni nebo ťukni na kartičku"
+    ]
+  },
+  {
+    "id": "piskvorky",
+    "nazev": "Piškvorky",
+    "popis": "Pět v řadě vyhrává. Hraj s kamarádem nebo proti počítači.",
+    "stitky": [
+      "Pro dva",
+      "Logické"
+    ],
+    "barva": "#FFF1C2",
+    "pridano": "2026-12-11",
+    "jakHrat": "Hráči se střídají – jeden kreslí křížky, druhý kolečka. Kdo první dá pět značek za sebou (vodorovně, svisle nebo šikmo), vyhrává.",
+    "ovladani": [
+      "Klikni nebo ťukni na políčko",
+      "Nahoře přepneš: dva hráči / proti počítači"
+    ]
+  }
+]

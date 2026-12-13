@@ -1,0 +1,12 @@
+{
+  "name": "Jáchymova herna",
+  "short_name": "Herna",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#F7F5EF",
+  "theme_color": "#F7F5EF",
+  "icons": [
+    { "src": "logo.svg", "sizes": "any", "type": "image/svg+xml" },
+    { "src": "ikona-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

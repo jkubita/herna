@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>Pexeso</title>
+<style>
+html,body{margin:0;height:100%;background:#1E2246;color:#fff;font-family:Nunito,system-ui,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none}
+#hra{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;gap:12px;padding:10px;box-sizing:border-box}
+#hud{display:flex;gap:18px;font-weight:800;font-size:17px;color:#C9CEEA}
+#hud b{color:#fff}
+#deska{--v:min(94vw,calc(100vh - 70px),560px);width:var(--v);height:var(--v);display:grid;grid-template-columns:repeat(4,1fr);gap:calc(var(--v)*.025)}
+.k{position:relative;border:0;padding:0;cursor:pointer;perspective:600px;background:none;border-radius:12px}
+.k .in{position:absolute;inset:0;transition:transform .3s;transform-style:preserve-3d}
+.k.o .in{transform:rotateY(180deg)}
+.k .rub,.k .lic{position:absolute;inset:0;border-radius:12px;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;align-items:center;justify-content:center}
+.k .rub{background:#3A44C9;background-image:radial-gradient(circle at 50% 50%,#4B56E0 22%,transparent 23%);background-size:50% 50%}
+.k .lic{background:#F7F5EF;transform:rotateY(180deg)}
+.k .lic svg{width:62%;height:62%}
+.k.n .lic{background:#D9F2E6}
+.k:focus-visible{outline:3px solid #FFC83D;outline-offset:2px}
+#zprava{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;background:rgba(30,34,70,.8);cursor:pointer;padding:20px}
+#zprava strong{font-family:Fredoka,Nunito,sans-serif;font-size:34px}
+#zprava span{font-size:17px;font-weight:700;color:#C9CEEA}
+#zprava[hidden]{display:none}
+</style>
+</head>
+<body>
+<div id="hra">
+  <div id="hud">Tahy <b id="tahy">0</b> · Čas <b id="cas">0:00</b> · Rekord <b id="rekord">–</b></div>
+  <div id="deska" role="grid" aria-label="Pexeso"></div>
+</div>
+<div id="zprava" hidden></div>
+<script>
+const tvary = [
+  '<circle cx="50" cy="50" r="36" fill="#FF7A45"/>',
+  '<rect x="16" y="16" width="68" height="68" rx="10" fill="#3A44C9"/>',
+  '<path d="M50 12L88 84H12z" fill="#2BA36B"/>',
+  '<path d="M50 10l11 26 28 2-21 18 7 28-25-15-25 15 7-28-21-18 28-2z" fill="#FFC83D"/>',
+  '<path d="M50 86C20 64 10 48 14 32c4-14 22-20 36-4 14-16 32-10 36 4 4 16-6 32-36 54z" fill="#E8466B"/>',
+  '<path d="M50 8L88 50 50 92 12 50z" fill="#8A5CF6"/>',
+  '<path d="M64 14A38 38 0 1 0 86 64 30 30 0 1 1 64 14z" fill="#1E2246"/>',
+  '<path d="M58 8L22 56h24l-6 36 38-50H54z" fill="#F29E1F"/>'
+];
+const deska = document.getElementById('deska'), zprava = document.getElementById('zprava');
+const elTahy = document.getElementById('tahy'), elCas = document.getElementById('cas'), elRekord = document.getElementById('rekord');
+let rekord = null; try { rekord = JSON.parse(localStorage.getItem('pexeso-rekord')); } catch (e) {}
+const ukazRekord = () => elRekord.textContent = rekord ? rekord + ' tahů' : '–';
+ukazRekord();
+let otocene = [], nalezeno = 0, tahy = 0, start = 0, hodiny = null, zamek = false;
+
+function zamichej(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function novaHra() {
+  zprava.hidden = true; otocene = []; nalezeno = 0; tahy = 0; elTahy.textContent = 0; elCas.textContent = '0:00';
+  clearInterval(hodiny); start = 0; zamek = false;
+  const balicek = zamichej([...tvary.keys(), ...tvary.keys()]);
+  deska.innerHTML = balicek.map((t, i) => `<button class="k" data-t="${t}" aria-label="Kartička ${i + 1}"><div class="in"><div class="rub"></div><div class="lic"><svg viewBox="0 0 100 100" aria-hidden="true">${tvary[t]}</svg></div></div></button>`).join('');
+}
+function cas() { const s = Math.floor((Date.now() - start) / 1000); elCas.textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
+deska.addEventListener('click', e => {
+  const k = e.target.closest('.k');
+  if (!k || zamek || k.classList.contains('o')) return;
+  if (!start) { start = Date.now(); hodiny = setInterval(cas, 500); }
+  k.classList.add('o'); otocene.push(k);
+  if (otocene.length < 2) return;
+  tahy++; elTahy.textContent = tahy;
+  const [a, b] = otocene; otocene = [];
+  if (a.dataset.t === b.dataset.t) {
+    a.classList.add('n'); b.classList.add('n'); nalezeno++;
+    if (navigator.vibrate) navigator.vibrate(20);
+    if (nalezeno === tvary.length) vyhra();
+  } else {
+    zamek = true;
+    setTimeout(() => { a.classList.remove('o'); b.classList.remove('o'); zamek = false; }, 800);
+  }
+});
+function vyhra() {
+  clearInterval(hodiny); cas();
+  const novy = !rekord || tahy < rekord;
+  if (novy) { rekord = tahy; ukazRekord(); try { localStorage.setItem('pexeso-rekord', tahy); } catch (e) {} }
+  setTimeout(() => {
+    zprava.innerHTML = `<strong>Hotovo!</strong><span>${tahy} tahů za ${elCas.textContent}${novy ? ' – nový rekord!' : ''}</span><span>Ťukni a hraj znovu</span>`;
+    zprava.hidden = false;
+  }, 500);
+}
+zprava.addEventListener('click', novaHra);
+novaHra();
+</script>
+</body>
+</html>

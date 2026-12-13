@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Jáchymova herna – jednoduché hry v prohlížeči</title>
+<meta name="description" content="Jednoduché hry přímo v prohlížeči. Bez instalace, bez přihlašování, bez reklam.">
+<meta name="theme-color" content="#F7F5EF">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="ikona-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styl.css">
+</head>
+<body>
+<div class="obal">
+
+<header class="hlavicka">
+  <a href="./" class="logo"><img src="logo.svg" alt="" width="44" height="44" style="width:auto;height:clamp(38px,5vw,44px)"><span>Jáchymova herna</span></a>
+  <nav class="nav" aria-label="Hlavní">
+    <a href="#hry">Všechny hry</a>
+    <a href="#o-herne">O herně</a>
+  </nav>
+</header>
+
+<main>
+<section class="uvod">
+  <div class="uvod-text">
+    <span class="nadtitulek">Hry od Jáchyma pro všechny</span>
+    <h1>Hry, které se hrají <span class="zvyrazni">hned</span>.</h1>
+    <p class="perex">Jednoduché hry přímo v prohlížeči. Bez instalace, bez přihlašování, bez reklam. Klikni a hraj – na mobilu i na počítači.</p>
+    <div class="akce">
+      <a href="#" id="nahodna" class="btn btn-velke btn-hlavni">Zahrát náhodnou hru</a>
+      <a href="#hry" class="btn btn-velke btn-obrys">Všechny hry</a>
+    </div>
+  </div>
+  <div class="novinka" id="novinka"></div>
+</section>
+
+<section class="seznam" id="hry">
+  <div class="seznam-hlava">
+    <h2>Všechny hry</h2>
+    <label class="hledat">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5A5F7D" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+      <span class="sr">Hledat hru</span>
+      <input type="search" id="hledat" placeholder="Hledat hru…" autocomplete="off">
+    </label>
+  </div>
+  <div class="filtry" id="filtry" role="group" aria-label="Filtrovat podle druhu"></div>
+  <div class="mrizka" id="mrizka" aria-live="polite"></div>
+</section>
+</main>
+
+<footer class="pata" id="o-herne">
+  <strong>Jáchymova herna</strong>
+  <span>Hry běží přímo v prohlížeči. Bez reklam, bez sbírání dat.</span>
+</footer>
+
+</div>
+
+<script>
+(async function () {
+  const mrizka = document.getElementById('mrizka');
+  const filtry = document.getElementById('filtry');
+  const hledat = document.getElementById('hledat');
+  let hry = [];
+  try {
+    hry = await (await fetch('hry.json', { cache: 'no-cache' })).json();
+  } catch (e) {
+    mrizka.innerHTML = '<p class="prazdno">Seznam her se nepodařilo načíst.</p>';
+    return;
+  }
+  hry.sort((a, b) => (b.pridano || '').localeCompare(a.pridano || ''));
+
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const odkaz = h => 'hra.html?id=' + encodeURIComponent(h.id);
+  const obrazek = h => `<img src="hry/${esc(h.id)}/ikona.svg" alt="" loading="lazy" onerror="this.outerHTML='<span class=&quot;pismeno&quot;>${esc(h.nazev[0])}</span>'">`;
+
+  function karta(h, i) {
+    const nova = i === 0 ? '<span class="odznak">Novinka</span>' : '';
+    return `<a class="karta" href="${odkaz(h)}">
+      <div class="dlazdice" style="background:${esc(h.barva || '#EDE3FF')}">${nova}${obrazek(h)}</div>
+      <div class="karta-telo"><h3>${esc(h.nazev)}</h3><p>${esc(h.popis)}</p></div>
+      <div class="karta-pata"><div class="stitky">${(h.stitky || []).map(s => `<span class="stitek">${esc(s)}</span>`).join('')}</div><span class="btn hrat">Hrát</span></div>
+    </a>`;
+  }
+
+  // Novinka vedle úvodu (jen na větších displejích)
+  if (hry[0]) {
+    const h = hry[0];
+    document.getElementById('novinka').innerHTML = `<a class="karta" href="${odkaz(h)}" style="width:100%;padding:18px;gap:16px">
+      <div class="dlazdice" style="background:${esc(h.barva)};aspect-ratio:16/10"><span class="odznak">Nová hra</span>${obrazek(h)}</div>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:16px;padding:0 4px 4px">
+        <div><h3 style="font-size:28px">${esc(h.nazev)}</h3><p style="display:block">${esc(h.popis)}</p></div>
+        <span class="btn hrat">Hrát</span></div></a>`;
+  }
+
+  // Náhodná hra
+  document.getElementById('nahodna').addEventListener('click', e => {
+    e.preventDefault();
+    if (hry.length) location.href = odkaz(hry[Math.floor(Math.random() * hry.length)]);
+  });
+
+  // Filtry podle štítků
+  const vsechnyStitky = ['Vše', ...new Set(hry.flatMap(h => h.stitky || []))];
+  let vybrany = 'Vše';
+  filtry.innerHTML = vsechnyStitky.map(s => `<button class="chip" type="button" aria-pressed="${s === 'Vše'}">${esc(s)}</button>`).join('');
+  filtry.addEventListener('click', e => {
+    const b = e.target.closest('.chip'); if (!b) return;
+    vybrany = b.textContent;
+    filtry.querySelectorAll('.chip').forEach(c => c.setAttribute('aria-pressed', c === b));
+    vykresli();
+  });
+  hledat.addEventListener('input', vykresli);
+
+  const bezDiakritiky = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+  function vykresli() {
+    const q = bezDiakritiky(hledat.value.trim());
+    const vyber = hry.filter(h =>
+      (vybrany === 'Vše' || (h.stitky || []).includes(vybrany)) &&
+      (!q || bezDiakritiky(h.nazev + ' ' + h.popis).includes(q)));
+    mrizka.innerHTML = vyber.length
+      ? vyber.map(h => karta(h, hry.indexOf(h))).join('')
+      : '<p class="prazdno">Žádná hra neodpovídá hledání.</p>';
+  }
+  vykresli();
+})();
+</script>
+</body>
+</html>

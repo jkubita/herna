@@ -1,0 +1,101 @@
+/* Jáchymova herna – společný vzhled */
+:root{
+  --pozadi:#F7F5EF; --inkoust:#1E2246; --text2:#4A4F6E; --text3:#5A5F7D;
+  --oranzova:#FF7A45; --zluta:#FFC83D; --modra:#3A44C9;
+  --linka:#E3E0D6; --stitek:#F0EEE6; --bila:#fff;
+  --stin:0 1px 0 rgba(30,34,70,.06),0 10px 28px -14px rgba(30,34,70,.22);
+  --nadpis:'Fredoka',system-ui,sans-serif; --telo:'Nunito',system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--pozadi);color:var(--inkoust);font-family:var(--telo);font-size:16px;line-height:1.5}
+a{color:var(--inkoust)}a:hover{color:var(--modra)}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--modra);outline-offset:2px}
+.obal{max-width:1200px;margin:0 auto;padding:0 20px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* hlavička */
+.hlavicka{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 0}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--inkoust)}
+.logo svg{width:38px;height:38px;flex:none}
+.logo span{font-family:var(--nadpis);font-size:21px;font-weight:600}
+.nav{display:none;align-items:center;gap:4px}
+.nav a{padding:12px 14px;font-weight:700;text-decoration:none}
+
+/* tlačítka */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 20px;border-radius:12px;border:0;background:var(--inkoust);color:#fff;font-weight:800;font-size:15px;text-decoration:none;cursor:pointer}
+.btn:hover{background:var(--modra);color:#fff}
+.btn-velke{min-height:52px;padding:0 24px;font-size:17px;border-radius:14px}
+.btn-hlavni{background:var(--oranzova);color:var(--inkoust)}
+.btn-hlavni:hover{background:#ff6a2e;color:var(--inkoust)}
+.btn-obrys{background:#fff;color:var(--inkoust);border:2px solid var(--inkoust)}
+.btn-obrys:hover{background:#fff;color:var(--modra);border-color:var(--modra)}
+.btn-svetle{background:#fff;color:var(--inkoust);border:2px solid var(--linka)}
+.btn-svetle:hover{background:#fff;color:var(--inkoust);border-color:var(--inkoust)}
+.ikona-btn{width:44px;height:44px;flex:none;padding:0;border-radius:12px;border:2px solid var(--linka);background:#fff;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;text-decoration:none;color:var(--inkoust)}
+.ikona-btn:hover{border-color:var(--inkoust)}
+.ikona-btn svg,.btn svg{width:20px;height:20px;flex:none}
+
+/* úvod */
+.uvod{display:flex;flex-wrap:wrap;align-items:center;gap:32px;padding:16px 0 32px}
+.uvod-text{flex:1 1 420px;display:flex;flex-direction:column;gap:16px;align-items:flex-start}
+.nadtitulek{font-size:13px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--text3)}
+h1{margin:0;font-family:var(--nadpis);font-weight:700;font-size:clamp(38px,9vw,68px);line-height:1.04;letter-spacing:-.01em}
+.zvyrazni{background:linear-gradient(transparent 58%,var(--zluta) 58%)}
+.perex{margin:0;font-size:clamp(16px,2.2vw,20px);color:var(--text2);max-width:30em}
+.akce{display:flex;flex-wrap:wrap;gap:12px;width:100%}
+.akce .btn{flex:1 1 auto}
+.novinka{flex:1 1 380px;display:none}
+
+/* karty */
+.karta{background:#fff;border-radius:18px;padding:8px;display:flex;flex-direction:column;gap:10px;box-shadow:var(--stin);text-decoration:none;color:var(--inkoust);transition:transform .15s}
+.karta:hover{transform:translateY(-3px);color:var(--inkoust)}
+.dlazdice{position:relative;border-radius:12px;aspect-ratio:4/3;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.dlazdice img{width:62%;height:62%;object-fit:contain}
+.dlazdice .pismeno{font-family:var(--nadpis);font-size:48px;font-weight:700}
+.karta-telo{display:flex;flex-direction:column;gap:4px;padding:0 6px}
+.karta h3{margin:0;font-family:var(--nadpis);font-size:18px;font-weight:600;line-height:1.2}
+.karta p{display:none;margin:0;font-size:15px;line-height:1.45;color:var(--text3)}
+.karta-pata{display:none;align-items:center;justify-content:space-between;gap:8px;padding:0 6px 6px}
+.stitky{display:flex;flex-wrap:wrap;gap:6px}
+.stitek{font-size:12px;font-weight:800;padding:5px 10px;border-radius:999px;background:var(--stitek);color:var(--text2)}
+.odznak{position:absolute;top:10px;left:10px;background:var(--inkoust);color:#fff;font-size:12px;font-weight:800;padding:5px 10px;border-radius:999px}
+.karta .hrat{pointer-events:none}
+
+/* seznam her */
+.seznam{display:flex;flex-direction:column;gap:16px;padding-bottom:48px}
+.seznam-hlava{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px}
+h2{margin:0;font-family:var(--nadpis);font-weight:600;font-size:clamp(26px,4vw,36px)}
+.filtry{display:flex;gap:8px;overflow-x:auto;margin:0 -20px;padding:2px 20px 6px;scrollbar-width:none}
+.filtry::-webkit-scrollbar{display:none}
+.chip{flex:none;min-height:44px;padding:0 16px;border-radius:999px;border:2px solid var(--linka);background:#fff;color:var(--inkoust);font-weight:700;font-size:15px;cursor:pointer}
+.chip:hover{border-color:var(--inkoust)}
+.chip[aria-pressed="true"]{background:var(--inkoust);border-color:var(--inkoust);color:#fff}
+.hledat{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;background:#fff;border:2px solid var(--linka);border-radius:12px;width:100%}
+.hledat:focus-within{border-color:var(--inkoust)}
+.hledat input{border:0;outline:0;background:transparent;font:600 16px var(--telo);color:var(--inkoust);width:100%;min-width:0}
+.mrizka{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.prazdno{grid-column:1/-1;padding:32px 0;text-align:center;color:var(--text3);font-weight:700}
+
+.pata{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 16px;padding:24px 0 36px;border-top:2px solid var(--linka);font-size:15px;color:var(--text2)}
+.pata strong{color:var(--inkoust)}
+
+@media (min-width:720px){
+  .obal{padding:0 32px}
+  .hlavicka{padding:24px 0}
+  .logo svg{width:44px;height:44px}.logo span{font-size:24px}
+  .nav{display:flex}
+  .uvod{padding:40px 0 64px;gap:40px}
+  .akce{width:auto}.akce .btn{flex:none}
+  .novinka{display:flex}
+  .mrizka{grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:24px}
+  .karta{padding:14px;gap:14px;border-radius:20px}
+  .karta h3{font-size:22px}
+  .karta p{display:block}
+  .karta-pata{display:flex}
+  .karta-telo{padding:0 4px}
+  .filtry{margin:0;padding:0;overflow:visible;flex-wrap:wrap}
+  .hledat{width:240px}
+  .seznam{gap:24px;padding-bottom:72px}
+}
