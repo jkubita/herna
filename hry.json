@@ -1,5 +1,40 @@
 [
   {
+    "id": "beatspike",
+    "nazev": "Beatspike",
+    "popis": "Skákej v rytmu přes ostny. Šest neonových úrovní. V angličtině.",
+    "stitky": [
+      "Akční",
+      "Na mobil",
+      "Anglicky"
+    ],
+    "barva": "#EDE3FF",
+    "pridano": "2026-12-13",
+    "jakHrat": "Postavička běží sama, ty jen skáčeš přes ostny, odrážíš se od podložek a kroužků a v některých úrovních se ti otočí gravitace. Úrovně jsou hodně těžké – v režimu Practice si hra ukládá kontrolní body.",
+    "ovladani": [
+      "Ťukni, klikni nebo zmáčkni mezerník – skok",
+      "Drž – skáče opakovaně",
+      "P nebo Esc – pauza"
+    ]
+  },
+  {
+    "id": "nightmare-protocol",
+    "nazev": "Nightmare Protocol",
+    "popis": "Přežij 25 sekund v bouři střel. Extrémně těžké. V angličtině.",
+    "stitky": [
+      "Akční",
+      "Na mobil",
+      "Anglicky"
+    ],
+    "barva": "#FFE0EA",
+    "pridano": "2026-12-13",
+    "jakHrat": "Řídíš malou loď a uhýbáš střelám a laserům. Stačí vydržet 25 sekund, ale každou chvíli přitvrdí. Nezůstávej stát na místě.",
+    "ovladani": [
+      "Myš nebo šipky – pohyb lodi",
+      "Na mobilu táhni prstem kdekoli po ploše"
+    ]
+  },
+  {
     "id": "penaltovy-souboj",
     "nazev": "Penaltový souboj",
     "popis": "Pět penalt střílíš ty, pak se postavíš do brány.",

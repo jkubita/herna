@@ -1,0 +1,174 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Nightmare Protocol</title>
+<meta name="claude:search" content="A brutally intense bullet-hell dodging game. Steer a small ship with mouse, finger or arrow keys for 25 seconds through red bullet storms and lasers. Hard arcade survival game.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=Rubik+Glitch&display=swap">
+<style>
+/* Layout: one full-screen arena, HUD on top, a single centred card for start and end. Dark only. */
+:root{color-scheme:dark;--void:#0b0206;--blood:#ff1f3d;--ember:#ff8a1f;--bone:#f6e9e4;--dim:#a8868c;--safe:#5dffc2;
+--display:'Rubik Glitch',Impact,sans-serif;--body:'Chakra Petch',system-ui,sans-serif}
+html,body{height:100%;margin:0}
+body{background:var(--void);color:var(--bone);font-family:var(--body);overflow:hidden;user-select:none;-webkit-user-select:none}
+#arena{position:relative;height:100%;width:100%}
+[hidden]{display:none!important}
+canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
+#hud{position:absolute;top:10px;left:max(16px,env(safe-area-inset-left,0px));right:max(16px,env(safe-area-inset-right,0px));pointer-events:none;font-weight:700;font-variant-numeric:tabular-nums}
+.row{display:flex;justify-content:space-between;gap:12px;font-size:14px}
+#bar{height:10px;border:1px solid var(--blood);margin-top:6px}
+#fill{height:100%;width:100%;background:var(--blood);transition:width .25s}
+#warn{position:absolute;left:0;right:0;top:22%;text-align:center;font-family:var(--display);font-size:clamp(26px,7vw,60px);color:var(--blood);pointer-events:none;padding:0 16px;text-shadow:0 0 18px #000,0 0 6px #000}
+.screen{position:absolute;inset:0;display:flex;overflow:auto;padding-block:20px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));background:rgba(11,2,6,.82)}
+.card{margin:auto;text-align:center;max-width:520px;min-width:0}
+h1{font-family:var(--display);font-weight:400;font-size:clamp(42px,12vw,86px);line-height:1;margin:0 0 14px;color:var(--blood);text-wrap:balance;text-shadow:3px 0 var(--ember)}
+p{font-size:17px;line-height:1.5;margin:0 0 14px}
+.tag{color:var(--ember);letter-spacing:.14em;text-transform:uppercase;font-size:13px;font-weight:700}
+.dim{color:var(--dim);font-size:14px}
+button{font:700 18px var(--body);padding:14px 26px;margin:6px;cursor:pointer;background:var(--blood);color:#12000a;border:0;letter-spacing:.04em}
+button.ghost{background:transparent;color:var(--bone);border:1px solid var(--dim)}
+button:hover{filter:brightness(1.15)}
+button:focus-visible{outline:3px solid var(--safe);outline-offset:2px}
+#mute{position:absolute;right:max(12px,env(safe-area-inset-right,0px));bottom:10px;font-size:13px;padding:8px 12px;margin:0;z-index:3}
+.win h1{color:var(--safe);text-shadow:none}
+</style>
+<div id="arena">
+<canvas id="c" aria-label="Game arena"></canvas>
+<div id="hud" hidden>
+  <div class="row"><span id="hp">HP 100</span><span id="phase">WAVE 1/4</span><span id="time">25.0s</span></div>
+  <div id="bar"><div id="fill"></div></div>
+</div>
+<div id="warn" aria-live="polite"></div>
+<div class="screen" id="start"><div class="card">
+  <div class="tag">Difficulty: unsurvivable</div>
+  <h1>NIGHTMARE PROTOCOL</h1>
+  <p>Survive 25 seconds. One wrong move ends you.</p>
+  <p class="dim">Steer with your mouse, drag with your finger, or use the arrow keys.</p>
+  <button id="go">I accept my fate</button>
+</div></div>
+<div class="screen win" id="end" hidden><div class="card">
+  <div class="tag">Protocol defeated</div>
+  <h1>YOU SURVIVED</h1>
+  <p id="stats"></p>
+  <button id="again">Face it again</button>
+</div></div>
+<div class="screen" id="dead" hidden><div class="card">
+  <div class="tag">Protocol wins</div>
+  <h1>YOU DIED</h1>
+  <p id="how"></p>
+  <button id="retry">Try again</button>
+</div></div>
+<button id="mute" class="ghost" aria-pressed="false">Sound on</button>
+</div>
+<script>
+(()=>{
+const $=id=>document.getElementById(id), cv=$('c'), g=cv.getContext('2d');
+const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const LEN=25;
+let W,H,state='idle',t=0,last=0,bul=[],las=[],ship={x:0,y:0},hp=100,near=0,shake=0,spawn=0,spin=0,nextLaser=0,tries=0,ring=0,rain=0,pops=[],keys={},muted=false,ac,beat=0,still=0,lx=0,ly=0,hurt=0,flash=0;
+function size(){const d=Math.min(devicePixelRatio||1,2);W=cv.clientWidth;H=cv.clientHeight;cv.width=W*d;cv.height=H*d;g.setTransform(d,0,0,d,0,0);if(state!=='play'){ship.x=W/2;ship.y=H*.72}}
+addEventListener('resize',size);size();
+function tone(f,dur,type,vol){if(muted||!ac)return;const o=ac.createOscillator(),v=ac.createGain();o.type=type;o.frequency.value=f;v.gain.setValueAtTime(vol,ac.currentTime);v.gain.exponentialRampToValueAtTime(.001,ac.currentTime+dur);o.connect(v).connect(ac.destination);o.start();o.stop(ac.currentTime+dur)}
+let prev=null;
+function move(x,y){ship.x=Math.max(10,Math.min(W-10,x));ship.y=Math.max(50,Math.min(H-10,y))}
+cv.addEventListener('pointerdown',e=>{prev=[e.clientX,e.clientY];cv.setPointerCapture(e.pointerId)});
+cv.addEventListener('pointerup',()=>prev=null);
+cv.addEventListener('pointercancel',()=>prev=null);
+cv.addEventListener('pointermove',e=>{const r=cv.getBoundingClientRect();
+ if(e.pointerType==='mouse')move(e.clientX-r.left,e.clientY-r.top);
+ else if(prev){move(ship.x+(e.clientX-prev[0])*1.3,ship.y+(e.clientY-prev[1])*1.3);prev=[e.clientX,e.clientY]}});
+addEventListener('keydown',e=>{if(e.key.startsWith('Arrow')){keys[e.key]=1;e.preventDefault()}});
+addEventListener('keyup',e=>{delete keys[e.key]});
+const beats=[[0,'DO NOT BLINK',1],[6,'THEY SEE YOU',2],[12,'LASER LOCK',3],[18,'NO ESCAPE',4],[22,'IT IS OVER FOR YOU',4]];
+function start(){tries++;still=0;lx=ship.x;ly=ship.y;hurt=3;flash=0;ring=1.5;rain=0;pops=[];try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}
+ state='play';t=0;bul=[];las=[];hp=100;near=0;spawn=0;nextLaser=8;beat=0;
+ $('start').hidden=$('end').hidden=true;$('hud').hidden=false;$('fill').style.width='100%';document.activeElement&&document.activeElement.blur()}
+function add(x,y,a,s,c){bul.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,r:4+Math.random()*4,c,seen:false,m:19+Math.random()*26})}
+function update(dt){
+ t+=dt;const k=380*dt;
+ move(ship.x+((keys.ArrowRight||0)-(keys.ArrowLeft||0))*k,ship.y+((keys.ArrowDown||0)-(keys.ArrowUp||0))*k);
+ if(Math.hypot(ship.x-lx,ship.y-ly)>14){still=0;lx=ship.x;ly=ship.y}else still+=dt;
+ const open_=still>2.4;
+ hurt-=dt;flash-=dt;
+ if(beat<beats.length&&t>=beats[beat][0]){const [,msg,w]=beats[beat];beat++;
+  $('warn').textContent=msg;setTimeout(()=>{if($('warn').textContent===msg)$('warn').textContent=''},1600);
+  $('phase').textContent='WAVE '+w+'/4';tone(90,.5,'sawtooth',.12);shake=14;}
+ const phase=beat,boss={x:W/2+Math.sin(t*1.3)*W*.28,y:Math.min(110,H*.18)},scale=Math.max(.5,Math.min(1,W/800));
+ spawn-=dt;spin+=dt*1.7;
+ if(spawn<=0&&t<LEN-1){spawn=.085-phase*.007;
+  const arms=Math.round((4+phase)*scale)+1;
+  for(let i=0;i<arms;i++)add(boss.x,boss.y,spin+i*6.283/arms,130+phase*22,'#ff1f3d');
+  if(phase>1)for(let i=0;i<arms-1;i++)add(boss.x,boss.y,-spin*1.3+i*6.283/(arms-1),105+phase*15,'#b026ff');
+  const aim=Math.atan2(ship.y-boss.y,ship.x-boss.x);
+  add(boss.x,boss.y,aim+(Math.random()-.5)*.35,230+phase*30,'#ff8a1f');
+  if(phase>1&&Math.random()<.6*scale){const x=Math.random()<.5?-10:W+10,y=Math.random()*H;add(x,y,Math.atan2(ship.y-y,ship.x-x),170+phase*25,'#ff4fd8')}}
+ if(t>=nextLaser&&t<LEN-2){nextLaser=t+(t>18?.45:t>12?.9:1.5);
+  const x=Math.random()*W;las.push({x0:x,y0:-20,a:Math.atan2(ship.y+20,ship.x-x),age:0})}
+ ring-=dt;
+ if(ring<=0&&t<LEN-1.5){ring=2.4-phase*.3;const n=Math.round(46*scale)+10,o=Math.random();for(let i=0;i<n;i++)add(boss.x,boss.y,o+i*6.283/n,150+phase*14,'#ffd21f')}
+ rain-=dt;
+ if(phase>2&&rain<=0&&t<LEN-1){rain=.07/scale;add(Math.random()*W,-10,1.571+(Math.random()-.5)*.5,260+phase*30,'#ff1f3d')}
+ for(const l of las){const was=l.age;l.age+=dt;if(was<.8&&l.age>=.8){tone(55,.35,'square',.12);shake=10}
+  const dx=ship.x-l.x0,dy=ship.y-l.y0,aim=Math.atan2(dy,dx);
+  if(open_){if(l.age>=.8&&Math.abs(Math.sin(l.a-aim))*Math.hypot(dx,dy)<18){die();return}}
+  else{const min=Math.asin(Math.min(1,(l.m=l.m||32+Math.random()*40)/(Math.hypot(dx,dy)||1))),off=Math.atan2(Math.sin(l.a-aim),Math.cos(l.a-aim));
+   if(Math.abs(off)<min)l.a+=((off<0?-min:min)-off)*Math.min(1,dt*(l.age<.8?7:30))}}
+ las=las.filter(l=>l.age<1.35);
+ for(const b of bul){
+  b.x+=b.vx*dt;b.y+=b.vy*dt;
+  const dx=ship.x-b.x,dy=ship.y-b.y,d=Math.hypot(dx,dy)||1;
+  if(d<58&&!b.seen){b.seen=true;near++;if(!pops.length||t-pops[pops.length-1].t>.35)pops.push({x:ship.x,y:ship.y-22,t,m:['CLOSE!','TOO CLOSE','GRAZED','!!!'][near%4]});tone(700+Math.random()*500,.05,'triangle',.04);
+   if(hurt<=0&&hp>1){hurt=1+Math.random()*2.2;hp=Math.max(1,hp-Math.ceil(hp*(.12+Math.random()*.28)));flash=.25;shake=12;tone(120,.2,'sawtooth',.14);$('fill').style.width=hp+'%'}}
+  if(open_){if(d<9+b.r){die();return}continue}
+  const sp=Math.hypot(b.vx,b.vy)||1,ux=b.vx/sp,uy=b.vy/sp,ahead=dx*ux+dy*uy,side=ux*dy-uy*dx;
+  if(ahead>-10&&ahead<170&&Math.abs(side)<b.m){
+   const turn=(side>0?-1:1)*Math.min(.09,(b.m-Math.abs(side))/Math.max(ahead,20)*sp*dt*1.6),c=Math.cos(turn),n=Math.sin(turn);
+   const vx=b.vx*c-b.vy*n;b.vy=b.vx*n+b.vy*c;b.vx=vx}
+  const min=13+b.r;if(d<min){b.x=ship.x-dx/d*min;b.y=ship.y-dy/d*min
+  }}
+ bul=bul.filter(b=>b.x>-40&&b.x<W+40&&b.y>-40&&b.y<H+40);
+ $('hp').textContent=hp<=1?'HP 1 CRITICAL':'HP '+hp;
+ pops=pops.filter(q=>t-q.t<.6);
+ $('time').textContent=Math.max(0,LEN-t).toFixed(1)+'s';
+ if(t>=LEN){state='won';$('end').hidden=false;$('hud').hidden=true;$('warn').textContent='';bul=[];las=[];
+  $('stats').textContent=near+' near misses. Survived with '+hp+' HP on attempt '+tries+'.';
+  [523,659,784,1046].forEach((f,i)=>setTimeout(()=>tone(f,.4,'triangle',.1),i*130))}
+}
+function beam(l){
+ const len=Math.hypot(W,H)*1.3;
+ g.beginPath();g.moveTo(l.x0,l.y0);g.lineTo(l.x0+Math.cos(l.a)*len,l.y0+Math.sin(l.a)*len);g.stroke();
+}
+function die(){state='dead';$('dead').hidden=false;$('hud').hidden=true;$('warn').textContent='';
+ $('how').textContent='You lasted '+t.toFixed(1)+' of '+LEN+' seconds. Attempt '+tries+'.';bul=[];las=[];tone(60,.8,'sawtooth',.2)}
+function draw(){
+ g.setTransform(cv.width/W,0,0,cv.height/H,0,0);
+ g.fillStyle='#0b0206';g.fillRect(0,0,W,H);
+ if(shake>0&&!calm){g.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);shake*=.9}
+ g.strokeStyle='rgba(255,31,61,.14)';g.lineWidth=1;
+ const off=(t*60)%48;for(let y=off;y<H;y+=48){g.beginPath();g.moveTo(0,y);g.lineTo(W,y);g.stroke()}
+ for(let x=W%48/2;x<W;x+=48){g.beginPath();g.moveTo(x,0);g.lineTo(x,H);g.stroke()}
+ if(state!=='play')return;
+ g.strokeStyle='rgba(255,31,61,.35)';g.lineWidth=1;g.beginPath();g.moveTo(0,ship.y);g.lineTo(ship.x-34,ship.y);g.moveTo(ship.x+34,ship.y);g.lineTo(W,ship.y);g.moveTo(ship.x,0);g.lineTo(ship.x,ship.y-34);g.moveTo(ship.x,ship.y+34);g.lineTo(ship.x,H);g.stroke();
+ const bx=W/2+Math.sin(t*1.3)*W*.28,by=Math.min(110,H*.18),grow=1+beat*.13+(calm?0:Math.sin(t*9)*.06);
+ g.save();g.translate(bx,by);g.scale(grow,grow);g.rotate(-spin*.6);g.strokeStyle='#ff1f3d';g.lineWidth=3;g.setLineDash([14,9]);g.beginPath();g.arc(0,0,64,0,7);g.stroke();g.setLineDash([]);g.rotate(spin*1.6);g.fillStyle='#ff1f3d';g.beginPath();
+ for(let i=0;i<24;i++){const r=i%2?22:46,a=i*Math.PI/12;g.lineTo(Math.cos(a)*r,Math.sin(a)*r)}g.fill();g.restore();
+ if(beat>2)for(const sx of [W*.09,W*.91]){const sy=H*.45;g.fillStyle='#ff1f3d';g.beginPath();g.ellipse(sx,sy,26,13,0,0,7);g.fill();g.fillStyle='#000';g.beginPath();g.arc(sx+Math.sign(ship.x-sx)*8,sy,7,0,7);g.fill()}
+ g.fillStyle='#0b0206';g.beginPath();g.arc(bx,by,17,0,7);g.fill();
+ g.fillStyle='#f6e9e4';g.beginPath();g.ellipse(bx,by,12,6,0,0,7);g.fill();
+ g.fillStyle='#000';g.beginPath();g.arc(bx+Math.sign(ship.x-bx)*4,by+2,4,0,7);g.fill();
+ for(const l of las){const live=l.age>=.8;g.strokeStyle=live?'rgba(255,31,61,.55)':'rgba(255,138,31,.8)';
+  g.lineWidth=live?30:1.5;g.setLineDash(live?[]:[10,8]);beam(l);
+  if(live){g.strokeStyle='#ffe3e6';g.lineWidth=8;beam(l)}}
+ g.setLineDash([]);
+ for(const b of bul){g.fillStyle=b.c;g.globalAlpha=.3;g.beginPath();g.arc(b.x,b.y,b.r*2,0,7);g.fill();g.globalAlpha=1;g.beginPath();g.arc(b.x,b.y,b.r,0,7);g.fill()}
+ const v=g.createRadialGradient(W/2,H/2,Math.min(W,H)*.3,W/2,H/2,Math.hypot(W,H)*.6);v.addColorStop(0,'rgba(255,0,40,0)');v.addColorStop(1,'rgba(255,0,40,'+(.12+beat*.08+(calm?0:Math.sin(t*4)*.05))+')');g.fillStyle=v;g.fillRect(0,0,W,H);
+ if(flash>0){g.fillStyle='rgba(255,31,61,'+flash+')';g.fillRect(0,0,W,H)}
+ g.textAlign='center';g.font='700 14px "Chakra Petch",sans-serif';g.fillStyle='#fff';for(const q of pops)g.fillText(q.m,q.x,q.y-(t-q.t)*40);
+ g.fillStyle='#5dffc2';g.beginPath();g.moveTo(ship.x,ship.y-12);g.lineTo(ship.x+9,ship.y+10);g.lineTo(ship.x,ship.y+5);g.lineTo(ship.x-9,ship.y+10);g.fill();
+}
+function frame(now){const dt=Math.min(.033,(now-last)/1000||0);last=now;if(state==='play')update(dt);draw();requestAnimationFrame(frame)}
+$('go').onclick=start;$('again').onclick=start;$('retry').onclick=start;
+$('mute').onclick=()=>{muted=!muted;$('mute').textContent=muted?'Sound off':'Sound on';$('mute').setAttribute('aria-pressed',muted)};
+requestAnimationFrame(frame);
+})();
+</script>
+
+</body></html>

@@ -39,6 +39,7 @@ button{font:inherit;color:inherit}
 .ikona-btn svg,.btn svg{width:20px;height:20px;flex:none}
 
 .jen-pc{display:none}
+.titulek{font-size:clamp(34px,8vw,60px);margin:8px 0 14px}
 
 /* úvod */
 .uvod{display:flex;flex-wrap:wrap;align-items:center;gap:32px;padding:16px 0 32px}
@@ -96,6 +97,7 @@ h2{margin:0;font-family:var(--nadpis);font-weight:600;font-size:clamp(26px,4vw,3
   .logo svg{width:44px;height:44px}.logo span{font-size:24px}
   .nav a{padding:0 14px;font-size:16px}
   .jen-pc{display:inline}
+  .titulek{margin:24px 0 16px}
   .uvod{padding:40px 0 64px;gap:40px}
   .akce{width:auto}.akce .btn{flex:none}
   .novinka{display:flex}
