@@ -66,33 +66,49 @@ function sfx(t){
     if(t==='jump2')tone(520,1300,0,0.18,'square',0.05);
     if(t==='tick')tone(900,0,0,0.05,'triangle',0.04);
     if(t==='level'){[523,659,784,1046].forEach((f,i)=>tone(f,0,i*0.09,0.16,'square',0.05));}
+    if(t==='splash'){tone(700,120,0,0.35,'sine',0.08);tone(300,80,0.05,0.4,'triangle',0.06);}
     if(t==='crash'){tone(220,60,0,0.4,'sawtooth',0.08);tone(110,40,0.05,0.4,'square',0.05);}
   }catch(e){}
 }
 
 // ---------- stav hry ----------
 let best=0;try{best=+localStorage.getItem('carovy-bezec-best')||0;}catch(e){}
-let state='start',dist=0,speed=3,level=1,lvlCleared=0,score=0,obstacles=[],nextGap=0;
-let palA=0,palB=0,palT=1,banner=0,time=0,shake=0,overAt=0,playTime=0,parts=[];
-const P={x:130,y:GROUND,vy:0,duck:false,onGround:true,phase:0,dbl:false,spin:0};
+let state='start',dist=0,speed=3,level=1,lvlCleared=0,score=0,obstacles=[],nextGap=0,levelStartDist=0,tries=0;
+let palA=0,palB=0,palT=1,banner=0,bannerTitle='',bannerSub='',time=0,shake=0,overAt=0,playTime=0,parts=[],deathBy='';
+const P={x:130,y:GROUND,vy:0,duck:false,onGround:true,phase:0,dbl:false,spin:0,sinking:null};
+let duckHeld=false,jumpBuf=0;
 // skok: na zemi normální, ve vzduchu (jednou za skok) druhý, vyšší odraz
 function pressJump(){
-  if(state!=='play')return;
+  if(state!=='play'||P.sinking)return;
   if(!P.onGround&&!P.dbl&&GROUND-P.y>18){
     P.vy=-12.5;P.dbl=true;P.spin=1;jumpBuf=0;sfx('jump2');
     for(let i=0;i<6;i++)parts.push({x:P.x+rnd(-6,6),y:P.y-2,vx:rnd(-1.5,1.5),vy:rnd(0.5,2),life:rnd(14,24),line:false});
   }else jumpBuf=8;
 }
-let duckHeld=false,jumpBuf=0;
 
-const levelSpeed=l=>Math.min(6.5+(l-1)*0.9,15.5);
+// rychlost: začíná pomalu, roste s každým levelem a mírně i během levelu
+const levelSpeed=l=>Math.min(3.8+(l-1)*0.85,15.5);
+const targetSpeed=()=>levelSpeed(level)+lvlCleared*0.05;
+// co nového přináší který level
+const NEWS={2:'Pozor: trámy a propasti!',3:'Vysoké zdi – na ně dvojitý skok!',4:'Nádrže s vodou – nespadni do nich!'};
 
-function startGame(){
-  state='play';dist=0;speed=levelSpeed(1);level=1;lvlCleared=0;score=0;obstacles=[];nextGap=500;
-  palA=palB=0;palT=1;banner=110;playTime=0;parts=[];
-  P.y=GROUND;P.vy=0;P.onGround=true;P.duck=false;P.dbl=false;P.spin=0;jumpBuf=0;
-  sfx('tick');
+function showBanner(t,s,len=150){bannerTitle=t;bannerSub=s;banner=len;}
+function resetRunner(){
+  obstacles=[];parts=[];lvlCleared=0;nextGap=420;jumpBuf=0;duckHeld=false;
+  P.y=GROUND;P.vy=0;P.onGround=true;P.duck=false;P.dbl=false;P.spin=0;P.sinking=null;
 }
+function startGame(){
+  state='play';dist=0;levelStartDist=0;level=1;tries=0;score=0;speed=levelSpeed(1);
+  palA=palB=0;palT=1;playTime=0;resetRunner();
+  showBanner('LEVEL 1','Běž!',110);sfx('tick');
+}
+// znovuzrození na začátku levelu, ve kterém panáček narazil
+function respawn(){
+  state='play';tries++;dist=levelStartDist;score=Math.floor(dist/12);
+  speed=levelSpeed(level)*0.9;resetRunner();
+  showBanner('LEVEL '+level,'Znovu! Pokus č. '+(tries+1),120);sfx('tick');
+}
+const isHole=o=>o.type==='pit'||o.type==='water';
 
 function mkGround(x,w,h){
   const types=level>=3?['rock','hurdle','spikes']:['rock','hurdle'];
@@ -102,14 +118,23 @@ function mkGround(x,w,h){
   return {type,x,w,h,seed:Math.random()*1000,passed:false};
 }
 function spawn(){
-  const L=level,r=Math.random(),x0=W+20;
+  const L=level,r=Math.random(),x0=W+20,range=37*speed; // range = délka obyčejného skoku
   let extra=0;
-  // vysoké překážky (od levelu 3) – přeskočí se jen dvojitým skokem
-  if(L>=3&&Math.random()<Math.min(0.12+(L-3)*0.04,0.32)){
+  const q=Math.random();
+  if(L>=3&&q<Math.min(0.12+(L-3)*0.04,0.3)){
+    // vysoké překážky – jen dvojitým skokem
     const type=Math.random()<0.5?'wall':'pole';
     const h=rnd(132,Math.min(140+(L-3)*8,175));
     obstacles.push({type,x:x0,w:type==='wall'?rnd(24,34):18,h,seed:Math.random()*1000,passed:false});
     extra=speed*26;
+  }else if(L>=4&&q<Math.min(0.12+(L-3)*0.04,0.3)+0.13){
+    // nádrž s vodou
+    obstacles.push({type:'water',x:x0,w:rnd(Math.min(70,range*0.45),Math.min(range*0.62,170)),h:0,seed:Math.random()*1000,passed:false});
+    extra=speed*8;
+  }else if(L>=2&&q>0.82){
+    // propast
+    obstacles.push({type:'pit',x:x0,w:rnd(Math.min(45,range*0.35),Math.min(range*0.55,40+L*12)),h:0,seed:Math.random()*1000,passed:false});
+    extra=speed*6;
   }else if(L>=2&&r<Math.min(0.18+L*0.04,0.4)){
     obstacles.push({type:'beam',x:x0,w:rnd(50,Math.min(80+L*10,170)),h:0,seed:Math.random()*1000,passed:false});
   }else if(L>=4&&r>0.78){
@@ -124,11 +149,13 @@ function spawn(){
   nextGap=speed*gapMul+90+extra+rnd(0,Math.max(110,320-L*22))+(last.x+last.w-x0);
 }
 function levelUp(){
-  level++;lvlCleared=0;palA=palB;palB=(level-1)%PAL.length;palT=0;banner=150;sfx('level');
+  level++;lvlCleared=0;levelStartDist=dist;tries=0;palA=palB;palB=(level-1)%PAL.length;palT=0;sfx('level');
+  showBanner('LEVEL '+level,NEWS[level]||(PAL[(level-1)%PAL.length].name+' · rychleji!'));
 }
-function crash(){
-  state='over';overAt=performance.now();shake=14;sfx('crash');
-  for(let i=0;i<14;i++)parts.push({x:P.x+8,y:P.y-40,vx:rnd(-4,4),vy:rnd(-6,1),life:rnd(30,55),line:true,a:rnd(0,6.3)});
+function crash(by){
+  state='over';deathBy=by||'hit';overAt=performance.now();shake=14;sfx(by==='water'?'splash':'crash');
+  if(by==='water')for(let i=0;i<22;i++)parts.push({x:P.x+rnd(-10,14),y:GROUND+4,vx:rnd(-3,3),vy:rnd(-8,-3),life:rnd(30,50),line:false,water:true});
+  else if(by!=='pit')for(let i=0;i<14;i++)parts.push({x:P.x+8,y:P.y-40,vx:rnd(-4,4),vy:rnd(-6,1),life:rnd(30,55),line:true,a:rnd(0,6.3)});
   if(score>best){best=score;try{localStorage.setItem('carovy-bezec-best',best);}catch(e){}}
 }
 function dust(x,y,n){for(let i=0;i<n;i++)parts.push({x:x+rnd(-8,8),y:y-2,vx:rnd(-2.5,0.5),vy:rnd(-1.6,-0.3),life:rnd(18,30),line:false});}
@@ -141,27 +168,36 @@ function oBox(o){
   if(o.type==='beam')return {l:o.x,r:o.x+o.w,t:GROUND-84,b:GROUND-46};
   return {l:o.x+3,r:o.x+o.w-3,t:GROUND-o.h+4,b:GROUND};
 }
+// je pod nohama díra (propast/nádrž)? kousek okraje se ještě počítá jako pevná zem
+function holeUnder(){
+  for(const o of obstacles)if(isHole(o)&&P.x-2>o.x+5&&P.x+4<o.x+o.w-5)return o;
+  return null;
+}
 
 function update(dt){
   time+=dt;
   if(palT<1)palT=Math.min(1,palT+0.012*dt);
   if(banner>0)banner-=dt;
   if(shake>0)shake-=dt;
-  for(const p of parts){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=(p.line?0.3:0.02)*dt;p.life-=dt;if(state==='play')p.x-=speed*0.4*dt;}
+  for(const p of parts){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=(p.line||p.water?0.3:0.02)*dt;p.life-=dt;if(state==='play')p.x-=speed*0.4*dt;}
   parts=parts.filter(p=>p.life>0);
   if(state==='start'){dist+=3*dt;P.phase+=3*0.05*dt;return;}
   if(state!=='play')return;
   playTime+=dt;
-  speed+=(levelSpeed(level)-speed)*0.02*dt;
+  speed+=(targetSpeed()-speed)*0.02*dt;
   dist+=speed*dt;P.phase+=(0.12+speed*0.03)*dt;
 
   if(jumpBuf>0){
     if(P.onGround){P.vy=-13.2;P.onGround=false;jumpBuf=0;sfx('jump');dust(P.x,GROUND,4);}
     else jumpBuf-=dt;
   }
-  P.duck=duckHeld;
+  P.duck=duckHeld&&!P.sinking;
   P.vy+=(duckHeld&&!P.onGround?1.8:0.7)*dt;P.y+=P.vy*dt;
-  if(P.y>=GROUND){if(!P.onGround){P.onGround=true;P.dbl=false;P.spin=0;dust(P.x,GROUND,6);}P.y=GROUND;P.vy=0;}
+  const hole=holeUnder();
+  if(P.y>=GROUND&&!P.sinking){
+    if(hole){P.sinking=hole;P.onGround=false;}
+    else{if(!P.onGround){P.onGround=true;P.dbl=false;P.spin=0;dust(P.x,GROUND,6);}P.y=GROUND;P.vy=0;}
+  }
   if(P.spin>0)P.spin=Math.max(0,P.spin-dt/26);
 
   nextGap-=speed*dt;if(nextGap<=0)spawn();
@@ -170,9 +206,13 @@ function update(dt){
     if(!o.passed&&o.x+o.w<P.x-12){o.passed=true;lvlCleared++;if(lvlCleared>=NEED)levelUp();}
   }
   obstacles=obstacles.filter(o=>o.x+o.w>-80);
-  const b=pBox();
-  for(const o of obstacles){const c=oBox(o);if(b.l<c.r&&b.r>c.l&&b.t<c.b&&b.b>c.t){crash();break;}}
   score=Math.floor(dist/12);
+  if(P.sinking){
+    const h=P.sinking;
+    if(P.y>GROUND+(h.type==='water'?14:30)||h.x+h.w<P.x+12){crash(h.type);return;}
+  }
+  const b=pBox();
+  for(const o of obstacles){if(isHole(o))continue;const c=oBox(o);if(b.l<c.r&&b.r>c.l&&b.t<c.b&&b.b>c.t){crash('hit');break;}}
 }
 
 // ---------- kreslení krajiny ----------
@@ -287,6 +327,37 @@ function drawObs(o){
   }
 }
 
+// propasti a nádrže – kreslí se až po panáčkovi, aby do nich mohl spadnout
+function drawHole(o){
+  const x=o.x,w=o.w;
+  if(o.type==='pit'){
+    ctx.fillStyle=rgb(curPal.ground);ctx.fillRect(x-4,GROUND-3,w+8,8);
+    ctx.beginPath();ctx.moveTo(x,GROUND-2);
+    for(let i=1;i<=5;i++)ctx.lineTo(x+(hash(o.seed+i)-0.3)*8+i*2,GROUND+i*15);
+    ctx.lineTo(x+w*0.5,H+5);
+    for(let i=5;i>=1;i--)ctx.lineTo(x+w-(hash(o.seed+i+9)-0.3)*8-i*2,GROUND+i*15);
+    ctx.lineTo(x+w,GROUND-2);ctx.closePath();
+    ctx.fillStyle='#111';ctx.fill();ctx.strokeStyle='#111';ctx.lineWidth=3;ctx.lineJoin='round';ctx.stroke();
+    // kamínky na okrajích
+    ctx.beginPath();ctx.arc(x-5,GROUND-2,4,Math.PI,0);ctx.arc(x+w+6,GROUND-2,5,Math.PI,0);ctx.fill();
+  }else{
+    const top=GROUND-8,bot=GROUND+44;
+    ctx.fillStyle=rgb(curPal.ground);ctx.fillRect(x-2,GROUND-3,w+4,8);
+    // voda s vlnkami
+    ctx.beginPath();ctx.moveTo(x,bot);ctx.lineTo(x,GROUND+4);
+    for(let xx=x;xx<=x+w;xx+=6)ctx.lineTo(xx,GROUND+4+Math.sin(xx*0.15+time*0.15)*2.5);
+    ctx.lineTo(x+w,bot);ctx.closePath();
+    const g=ctx.createLinearGradient(0,GROUND,0,bot);g.addColorStop(0,'#5fb6e8');g.addColorStop(1,'#2f6fb5');
+    ctx.fillStyle=g;ctx.fill();
+    ctx.strokeStyle='rgba(255,255,255,0.7)';ctx.lineWidth=2;ctx.beginPath();
+    for(let i=0;i<3;i++){const lx=x+10+hash(o.seed+i)*(w-30);const ly=GROUND+14+i*9;ctx.moveTo(lx,ly);ctx.lineTo(lx+10,ly);}ctx.stroke();
+    // černá nádrž
+    ctx.strokeStyle='#111';ctx.lineWidth=6;ctx.lineJoin='round';ctx.lineCap='round';
+    ctx.beginPath();ctx.moveTo(x,top);ctx.lineTo(x,bot);ctx.lineTo(x+w,bot);ctx.lineTo(x+w,top);ctx.stroke();
+    ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(x-7,top);ctx.lineTo(x+7,top);ctx.moveTo(x+w-7,top);ctx.lineTo(x+w+7,top);ctx.stroke();
+  }
+}
+
 // ---------- panáček ----------
 function line(pts){ctx.beginPath();ctx.moveTo(pts[0][0],pts[0][1]);for(let i=1;i<pts.length;i++)ctx.lineTo(pts[i][0],pts[i][1]);ctx.stroke();}
 const off=(p,a,l)=>[p[0]+Math.sin(a)*l,p[1]+Math.cos(a)*l];
@@ -338,9 +409,9 @@ function hud(){
   txt(score+' m',W-20,38,30,'right');
   txt('rekord '+best+' m',W-20,60,18,'right','#333');
   if(banner>0){
-    const a=Math.min(1,banner/30),p=PAL[(level-1)%PAL.length];
-    txt('LEVEL '+level,W/2,150,64,'center','#111',a);
-    txt(level===1?'Běž!':level===3?'Pozor, vysoké zdi – na ně dvojitý skok!':p.name+' · rychleji!',W/2,185,26,'center','#222',a);
+    const a=Math.min(1,banner/30);
+    txt(bannerTitle,W/2,150,64,'center','#111',a);
+    txt(bannerSub,W/2,185,26,'center','#222',a);
   }
   if(touchUI&&playTime<300&&state==='play'){
     const a=Math.min(1,(300-playTime)/60)*0.75;
@@ -348,39 +419,53 @@ function hud(){
     txt('klepni = skok ▶',W-20,H-16,20,'right','#222',a);
   }
 }
+const BTN_RETRY={x:212,y:204,w:230,h:52},BTN_NEW={x:456,y:204,w:132,h:52};
+function button(b,label,main,ready){
+  ctx.globalAlpha=ready?1:0.4;
+  ctx.beginPath();ctx.roundRect?ctx.roundRect(b.x,b.y,b.w,b.h,12):ctx.rect(b.x,b.y,b.w,b.h);
+  ctx.fillStyle=main?'#111':'#fffaf0';ctx.fill();sketchStroke('#111',3);
+  ctx.globalAlpha=1;
+  txt(label,b.x+b.w/2,b.y+b.h/2+9,main?26:22,'center',main?'#fff':'#111',ready?1:0.4);
+}
 function overlays(){
   if(state==='start'){
     panel(170,70,460,230);
     txt('Čárový běžec',W/2,135,56,'center');
-    txt('Přeskakuj kameny a bodce, podlézej trámy.',W/2,172,22,'center','#333');
+    txt('Přeskakuj kameny, propasti a nádrže, podlézej trámy.',W/2,172,22,'center','#333');
     if(touchUI){txt('Pravá půlka = skok, 2× rychle = vyšší skok',W/2,206,22,'center');txt('Levá půlka (podržet) = skrčit se',W/2,232,22,'center');}
     else{txt('↑ / mezerník = skok, 2× = vyšší skok   ↓ = skrčit se',W/2,212,22,'center');txt('M = zvuk, P = pauza',W/2,236,18,'center','#555');}
     txt(touchUI?'Klepni a začni':(document.hasFocus()?'Mezerník = start':'Klikni do hry a pak mezerník'),W/2,278,28,'center','#111',0.6+0.4*Math.sin(time*0.1));
   }else if(state==='over'){
-    panel(200,80,400,200);
-    txt('Au! Konec běhu',W/2,138,48,'center');
-    txt('Level '+level+' · '+score+' m',W/2,178,28,'center');
-    txt(score>=best&&score>0?'Nový rekord!':'Rekord: '+best+' m',W/2,210,22,'center','#333');
-    if(performance.now()-overAt>600)txt(touchUI?'Klepni = znovu':'Mezerník = znovu',W/2,254,26,'center','#111',0.6+0.4*Math.sin(time*0.1));
+    panel(190,64,420,250);
+    txt(deathBy==='water'?'Žbluňk! Spadl do vody':deathBy==='pit'?'Áááá! Pád do propasti':'Au! Náraz',W/2,118,42,'center');
+    txt('Level '+level+' · '+score+' m',W/2,156,28,'center');
+    txt(score>=best&&score>0?'Nový rekord!':'Rekord: '+best+' m',W/2,184,22,'center','#333');
+    const ready=performance.now()-overAt>600;
+    button(BTN_RETRY,'Znovu v levelu '+level,true,ready);
+    button(BTN_NEW,'Od začátku',false,ready);
+    if(!touchUI)txt('mezerník = znovu v levelu · N = od začátku',W/2,296,17,'center','#555');
   }else if(state==='pause'){
     panel(260,130,280,110);txt('Pauza',W/2,185,46,'center');txt('pokračuj klepnutím / klávesou',W/2,218,18,'center','#444');
   }
   if(muted)txt('zvuk vypnut',W-20,H-14,16,'right','#444');
 }
 
+let curPal=PAL[0];
 function draw(){
   ctx.setTransform(scale,0,0,scale,0,0);
   if(shake>0){const s=shake*0.5;ctx.translate(rnd(-s,s),rnd(-s,s));}
-  const pal=mixPal(PAL[palA],PAL[palB],palT);
+  const pal=mixPal(PAL[palA],PAL[palB],palT);curPal=pal;
   drawLandscape(pal);
-  for(const o of obstacles)drawObs(o);
+  for(const o of obstacles)if(!isHole(o))drawObs(o);
   for(const p of parts){
     ctx.globalAlpha=Math.min(1,p.life/20);
     if(p.line){ctx.strokeStyle='#111';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(p.x+Math.cos(p.a)*7,p.y+Math.sin(p.a)*7);ctx.stroke();}
+    else if(p.water){ctx.fillStyle='#4aa3dc';ctx.beginPath();ctx.arc(p.x,p.y,3.5,0,Math.PI*2);ctx.fill();}
     else{ctx.fillStyle='rgba(110,90,70,0.5)';ctx.beginPath();ctx.arc(p.x,p.y,3,0,Math.PI*2);ctx.fill();}
   }
   ctx.globalAlpha=1;
   drawPlayer();
+  for(const o of obstacles)if(isHole(o))drawHole(o);
   if(state!=='start')hud();
   overlays();
 }
@@ -389,7 +474,7 @@ function draw(){
 const touchUI=matchMedia('(pointer:coarse)').matches;
 function action(){
   if(state==='start'){startGame();return true;}
-  if(state==='over'){if(performance.now()-overAt>600)startGame();return true;}
+  if(state==='over'){if(performance.now()-overAt>600)respawn();return true;}
   if(state==='pause'){state='play';return true;}
   return false;
 }
@@ -399,6 +484,7 @@ const keyOf=e=>{
   if(k==='ArrowDown'||k==='Down'||k==='s'||k==='S')return 'duck';
   if(k==='m'||k==='M')return 'mute';
   if(k==='p'||k==='P'||k==='Escape')return 'pause';
+  if(k==='n'||k==='N')return 'new';
   return '';
 };
 const onKeyDown=e=>{
@@ -407,6 +493,7 @@ const onKeyDown=e=>{
   if(k==='jump'){if(e.repeat)return;if(!action())pressJump();}
   else if(k==='duck'){if(state==='play')duckHeld=true;}
   else if(k==='mute'){if(!e.repeat)muted=!muted;}
+  else if(k==='new'){if(state==='over'&&performance.now()-overAt>600)startGame();}
   else if(k==='pause'&&!e.repeat){if(state==='play')state='pause';else if(state==='pause')state='play';}
 };
 const onKeyUp=e=>{if(keyOf(e)==='duck')duckHeld=false;};
@@ -417,6 +504,12 @@ const duckPointers=new Set();
 addEventListener('pointerdown',e=>{
   try{window.focus();}catch(err){}
   if(e.pointerType!=='mouse')e.preventDefault();
+  if(state==='over'){
+    const r=cv.getBoundingClientRect(),gx=(e.clientX-r.left)/r.width*W,gy=(e.clientY-r.top)/r.height*H;
+    const inB=b=>gx>=b.x&&gx<=b.x+b.w&&gy>=b.y&&gy<=b.y+b.h;
+    if(performance.now()-overAt>600){if(inB(BTN_NEW))startGame();else respawn();}
+    return;
+  }
   if(action())return;
   if(e.clientX<innerWidth/2){duckPointers.add(e.pointerId);duckHeld=true;}
   else pressJump();
