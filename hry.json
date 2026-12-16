@@ -135,7 +135,7 @@
   {
     "id": "cloudline-pilot",
     "nazev": "Cloudline Pilot",
-    "popis": "Vzlétni, proleť kruhy a přistaň. Kupuj lepší letadla. V angličtině.",
+    "popis": "Vzlétni, proleť kruhy a přistaň. Mise, počasí, nouzové situace a hangár s letadly. V angličtině.",
     "stitky": [
       "Akční",
       "Na mobil",
@@ -143,7 +143,7 @@
     ],
     "barva": "#DCEFFF",
     "pridano": "2026-12-13",
-    "jakHrat": "Rozjeď se, při 60 uzlech zvedni nos a vzlétni. Prolétej kruhy, přistávej na drahách kvůli palivu a zvládej nouzové situace. Za vydělané peníze si v hangáru kupuješ nová letadla.",
+    "jakHrat": "Rozjeď se, při 60 uzlech zvedni nos a vzlétni. Prolétej kruhy a přistávej na drahách kvůli palivu – i na letadlové lodi, horské plošině nebo s hydroplánem na jezeře. Plň zakázky a denní výzvu, zvládej nouzové situace a za vydělané peníze si v hangáru kupuj a opravuj letadla. Druhý pilot Sam ti radí za letu, po havárii si můžeš prohlédnout záznam z černé skříňky.",
     "ovladani": [
       "Šipky nebo W/S – nos nahoru a dolů",
       "Shift/E a Ctrl/Q – plyn, mezerník – brzda",

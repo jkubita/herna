@@ -105,11 +105,23 @@ button.go.alt { background: transparent; color: var(--ink); border: 2px solid va
 .seg { display: flex; flex-wrap: wrap; gap: 6px; }
 .seg button { flex: 1 1 auto; min-width: 64px; padding: 8px 10px; border-radius: 4px; border: 1px solid var(--line); background: transparent; color: var(--ink); font: 600 13px var(--font-body); cursor: pointer; }
 .seg button.on { background: var(--accent); color: #1a1204; border-color: var(--accent); font-weight: 700; }
-.cop { position: absolute; left: 50%; transform: translateX(-50%); bottom: 178px; max-width: min(58%, 330px); background: rgba(9,18,36,0.86); border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px 7px; font-size: 13px; line-height: 1.3; color: var(--ink); pointer-events: none; opacity: 0; z-index: 3; }
+.cop { position: absolute; right: 10px; top: 92px; max-width: min(52%, 220px); background: rgba(9,18,36,0.86); border: 1px solid var(--line); border-radius: 8px; padding: 5px 9px 6px; font-size: 12px; line-height: 1.3; color: var(--ink); pointer-events: none; opacity: 0; z-index: 3; }
 .cop.show { opacity: 1; } .cop b { display: block; font: 700 10px var(--font-display); letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); margin-bottom: 2px; }
 .cop.alert { border-color: #ff5a4d; } .cop.alert b { color: #ff7a6d; }
 @media (prefers-reduced-motion: no-preference) { .cop { transition: opacity 0.25s; } }
 .overlay.post { padding-top: 12px; } .overlay.post .card { margin: auto auto 0; padding: 12px; } .overlay.post .card > :not(.btnrow):not(h2):not(#btnLabBack):not(#btnLabEdit) { display: none; } .overlay.post .card h2 { font-size: 20px; margin-bottom: 8px; }
+.mis { position: absolute; left: 10px; top: 72px; max-width: 52%; font: 700 11px var(--font-display); letter-spacing: 0.03em; background: rgba(9,18,36,0.78); border: 1px solid var(--line); border-radius: 4px; padding: 4px 8px; color: var(--accent); pointer-events: none; line-height: 1.3; z-index: 2; }
+.mis.done { color: #6fe39a; border-color: #6fe39a; } .mis.fail { color: #ff7a6d; border-color: #ff7a6d; }
+.ckbtn { position: absolute; right: 12px; top: 52px; font: 700 11px var(--font-display); letter-spacing: 0.06em; padding: 6px 10px; border-radius: 4px; border: 1px solid var(--line); background: rgba(9,18,36,0.72); color: var(--ink); cursor: pointer; z-index: 2; }
+.ckbtn.on { background: var(--accent); color: #1a1204; border-color: var(--accent); }
+.inst { position: absolute; inset: auto auto 84px 50%; transform: translateX(-50%); bottom: 84px; top: auto; right: auto; width: 216px; height: 84px; z-index: 2; pointer-events: none; border-radius: 10px; background: rgba(9,18,36,0.85); border: 1px solid var(--line); }
+
+.mcard { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; margin-bottom: 8px; display: grid; gap: 4px; }
+.mcard.sel { border-color: var(--accent); }
+.mcard h3 { margin: 0; font: 700 15px var(--font-display); display: flex; justify-content: space-between; gap: 8px; }
+.mcard h3 span { color: #6fe39a; font-variant-numeric: tabular-nums; }
+.mcard p { margin: 0; font-size: 12px; color: var(--muted); line-height: 1.4; }
+.mcard button { margin-top: 6px; }
 .labrow { margin-bottom: 8px; } .labrow label { display: flex; justify-content: space-between; font: 700 13px var(--font-display); margin-bottom: 4px; }
 .labrow label span { color: var(--accent); font-variant-numeric: tabular-nums; }
 .labrow input[type=range] { width: 100%; accent-color: var(--accent); }
@@ -145,7 +157,7 @@ button.danger { border-color: var(--danger) !important; color: var(--danger) !im
 @media (prefers-reduced-motion: reduce) { .emerg { animation: none; } }
 .warn { position: absolute; left: 50%; top: 126px; transform: translateX(-50%); font-family: var(--font-display); font-weight: 700; font-size: 20px; letter-spacing: 0.06em; color: var(--danger); pointer-events: none; text-shadow: 0 1px 6px rgba(0,0,0,0.6); white-space: nowrap; }
 .warn.hint { color: var(--accent); font-size: 16px; }
-.toast { position: absolute; left: 50%; top: 162px; transform: translateX(-50%); font-family: var(--font-display); font-weight: 700; font-size: 18px; color: var(--accent); pointer-events: none; opacity: 0; text-shadow: 0 1px 6px rgba(0,0,0,0.6); text-align: center; }
+.toast { position: absolute; left: 50%; top: 186px; transform: translateX(-50%); font-family: var(--font-display); font-weight: 700; font-size: 18px; color: var(--accent); pointer-events: none; opacity: 0; text-shadow: 0 1px 6px rgba(0,0,0,0.6); text-align: center; }
 .toast.show { opacity: 1; }
 @media (max-height: 640px) { .overlay { padding: 10px; } .card { padding: 16px; } .card h1, .card h2 { font-size: 24px; } .card p { margin-bottom: 8px; } }
 @media (max-width: 480px) { .hud .val { font-size: 16px; } .card h1, .card h2 { font-size: 26px; } .warn { font-size: 16px; } }
@@ -160,6 +172,7 @@ button.danger { border-color: var(--danger) !important; color: var(--danger) !im
     <div class="cell"><span class="lbl" id="lblAlt">Height ft</span><span class="val" id="hAlt">0</span></div>
     <div class="cell"><span class="lbl">Pitch</span><span class="val" id="hPit">0&deg;</span></div>
     <div class="cell"><span class="lbl">Next runway</span><span class="val" id="hRwy">-</span></div>
+    <div class="cell"><span class="lbl">Weather</span><span class="val" id="hWx" style="font-size:14px">Clear</span></div>
     <div class="cell" id="cDmg" hidden><span class="lbl">Damage</span><span class="val" id="hDmg" style="font-size:14px"></span></div>
     <div class="cell fuel"><span class="lbl">Fuel</span><div class="bar" id="fuelBar"><i id="fuelFill"></i></div></div>
   </div>
@@ -171,6 +184,9 @@ button.danger { border-color: var(--danger) !important; color: var(--danger) !im
     <div class="emerg" id="emerg" hidden><div class="et"><b id="emT"></b><span id="emS"></span></div><button class="eb" id="emBtn" type="button" hidden></button></div>
     <div class="warn" id="warn"></div>
     <div class="toast" id="toast"></div>
+    <div class="mis" id="misBar" hidden></div>
+    <button class="ckbtn" id="btnCk" type="button">COCKPIT</button>
+    <canvas class="inst" id="inst" width="432" height="168" hidden aria-label="Instrument panel"></canvas>
     <div class="cop" id="cop" aria-live="polite"><b>Sam, co-pilot</b><span id="copTxt"></span></div>
 
     <div class="pad">
@@ -188,7 +204,9 @@ button.danger { border-color: var(--danger) !important; color: var(--danger) !im
         <h1>Cloudline Pilot</h1>
         <p class="lead">Take off, fly the rings, land to refuel. Earn cash and buy better planes.</p>
         <p class="note" id="menuPlane"></p>
+        <p class="note" id="menuMis" hidden></p>
         <div class="btnrow"><button class="go" id="btnStart" type="button">Start engine</button><button class="go alt" id="btnShop" type="button">Hangar</button></div>
+        <div class="btnrow"><button class="go alt small" id="btnMis" type="button">Contracts</button><button class="go alt small" id="btnDaily" type="button">Daily challenge</button></div>
         <button class="go alt small" id="btnLab" type="button" style="width:100%">Crash lab</button>
         <button class="go alt small" id="btnSet" type="button" style="width:100%">Settings</button>
         <details class="how">
@@ -208,6 +226,7 @@ button.danger { border-color: var(--danger) !important; color: var(--danger) !im
       <div class="card">
         <h2 id="overTitle">Crashed</h2>
         <p id="overWhy"></p>
+        <p id="oMis" hidden style="color:var(--accent)"></p>
         <div class="stats">
           <div><b id="oScore">0</b><span>Score</span></div>
           <div><b id="oRings">0</b><span>Rings</span></div>
@@ -243,6 +262,15 @@ button.danger { border-color: var(--danger) !important; color: var(--danger) !im
         <div class="btnrow"><button class="go" id="btnDrop" type="button">Drop</button><button class="go alt" id="btnLabRep" type="button" hidden>Crash report</button></div>
         <button class="go alt small" id="btnLabEdit" type="button" style="width:100%" hidden>Change setup</button>
         <button class="go alt small" id="btnLabBack" type="button" style="width:100%">Back</button>
+      </div>
+    </div>
+
+    <div class="overlay" id="ovMis" hidden>
+      <div class="shop">
+        <div class="shophead"><h2>Contracts</h2><b id="misCount" style="font-size:14px"></b></div>
+        <div class="mcard" id="dailyCard"></div>
+        <div id="misList"></div>
+        <button class="go" id="btnMisBack" type="button">Back</button>
       </div>
     </div>
 
@@ -311,19 +339,111 @@ button.danger { border-color: var(--danger) !important; color: var(--danger) !im
     KEYS.forEach(function (k) { out[k] = mixRaw(a[k], b[k], f); });
     var nA = i === 2 ? 1 : 0, nB = (i + 1) % 3 === 2 ? 1 : 0;
     out.night = nA + (nB - nA) * f;
+    out.day = i === 0 ? 1 - f : (i === 2 ? f : 0);
     return out;
+  }
+
+  /* ---------- biomes ---------- */
+  var BIO = [
+    { name: 'the green lowlands', tree: 'pine', hf: 1, drag: 70 },
+    { name: 'the desert', tree: 'cactus', forest: false, hf: 0.65, drag: 115, gr: '#c79a52', grTop: '#e3bd73', far: '#d19a6a', mid: '#b87d4e', skyBot: '#f2cd98' },
+    { name: 'the arctic', tree: 'snowpine', hf: 1.3, drag: 35, edge: 'snow', gr: '#aeb9cc', grTop: '#f0f6ff', far: '#9fb4cf', mid: '#86a0c0', skyBot: '#eaf3ff' },
+    { name: 'the jungle coast', tree: 'palm', hf: 0.85, drag: 95, gr: '#1f7a4a', grTop: '#3dbb6a', far: '#4f9a86', mid: '#2f7d6b', skyBot: '#bff0e4' },
+    { name: 'the volcanic fields', tree: 'dead', forest: false, hf: 1.15, drag: 80, edge: 'lava', gr: '#3a2f33', grTop: '#5a3d3d', far: '#6a3b3b', mid: '#4a2a2e', skyTop: '#2e1c28', skyBot: '#b3552f' },
+    { name: 'the city, mind the towers', tree: 'none', forest: false, city: true, hf: 0.25, drag: 60, gr: '#4b5366', grTop: '#7d879d', far: '#7f8fa8', mid: '#66758f', skyBot: '#d8dde8' }
+  ];
+  var BDARK = { gr: '#0b1430', grTop: '#18264f', far: '#1b2a56', mid: '#142044' };
+  var BP = { a: 0, b: 0, t: 0 };
+  function bi(r) { return ((r % 6) + 6) % 6; }
+  function biomeParts(x) {
+    var p = x / RW_SP + 0.5, r = Math.floor(p), f = p - r;
+    BP.a = bi(r); BP.b = BP.a; BP.t = 0;
+    if (f >= 0.85) { BP.b = bi(r + 1); BP.t = 0.5 * smooth(0.85, 1, f); }
+    else if (f <= 0.15) { BP.b = bi(r - 1); BP.t = 0.5 * (1 - smooth(0, 0.15, f)); }
+  }
+  function domBiome(x) { biomeParts(x); return BP.a; }
+  function bldH(x) {
+    var c = Math.floor(x / 140), r = Math.abs(Math.sin(c * 12.9898 + 78.233) * 43758.5453) % 1;
+    if (r < 0.16) return 0;
+    var r2 = Math.abs(Math.sin(c * 39.3468 + 11.135) * 24634.6345) % 1;
+    return 45 + Math.pow(r2, 1.6) * 300;
+  }
+  function biomeHF(x) { biomeParts(x); return BIO[BP.a].hf * (1 - BP.t) + BIO[BP.b].hf * BP.t; }
+  function lakeKind(x) { var lk = Math.round((x - RW_SP / 2) / RW_SP); return ['water', 'water', 'ice', 'water', 'lava', 'water'][((lk % 6) + 6) % 6]; }
+  function applyBiome(pal, x) {
+    biomeParts(x);
+    var dk = (1 - pal.day) * (0.75 + 0.25 * pal.night);
+    [[BP.a, 1 - BP.t], [BP.b, BP.t]].forEach(function (e) {
+      var b = BIO[e[0]], w = e[1]; if (!b.gr || w < 0.001) return;
+      ['gr', 'grTop', 'far', 'mid'].forEach(function (k) { pal[k] = mixRaw(pal[k], mixRaw(b[k], BDARK[k], dk), 0.85 * w); });
+      if (b.skyBot) pal.bot = mixRaw(pal.bot, mixRaw(b.skyBot, '#243a78', dk), 0.4 * w);
+      if (b.skyTop) pal.top = mixRaw(pal.top, mixRaw(b.skyTop, '#070d24', dk), 0.4 * w);
+    });
+    pal.dk = dk;
+  }
+  function plantTree(kind, tx, ty, th, pal, dense) {
+    var dk = pal.dk || 0;
+    function col(c) { return mixRaw(c, '#0b1430', dk); }
+    if (kind === 'cactus') {
+      ctx.fillStyle = col('#4d8a4a');
+      ctx.fillRect(tx - 2.5, ty - th * 0.9, 5, th * 0.9 + 2);
+      ctx.fillRect(tx - 10, ty - th * 0.55, 3, th * 0.3); ctx.fillRect(tx - 10, ty - th * 0.55, 10, 3);
+      ctx.fillRect(tx + 7, ty - th * 0.72, 3, th * 0.35); ctx.fillRect(tx, ty - th * 0.72, 10, 3);
+    } else if (kind === 'dead') {
+      ctx.strokeStyle = col('#2a2022'); ctx.lineWidth = 2.5; ctx.beginPath();
+      ctx.moveTo(tx, ty + 2); ctx.lineTo(tx + 1, ty - th * 0.9);
+      ctx.moveTo(tx, ty - th * 0.45); ctx.lineTo(tx - 8, ty - th * 0.75);
+      ctx.moveTo(tx + 1, ty - th * 0.65); ctx.lineTo(tx + 8, ty - th * 0.95);
+      ctx.stroke();
+    } else if (kind === 'palm') {
+      var h2 = dense ? th * 0.95 : th;
+      ctx.strokeStyle = col('#7a5a36'); ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(tx, ty + 2); ctx.quadraticCurveTo(tx + 5, ty - h2 * 0.5, tx + 3, ty - h2); ctx.stroke();
+      ctx.strokeStyle = col('#2f9a55'); ctx.lineWidth = 2.5; ctx.beginPath();
+      for (var fa = 0; fa < 5; fa++) { var an = -Math.PI * 0.95 + fa * Math.PI * 0.225; ctx.moveTo(tx + 3, ty - h2); ctx.quadraticCurveTo(tx + 3 + Math.cos(an) * 8, ty - h2 + Math.sin(an) * 9 - 3, tx + 3 + Math.cos(an) * 15, ty - h2 + Math.sin(an) * 6 + 5); }
+      ctx.stroke();
+    } else if (kind === 'snowpine') {
+      ctx.fillStyle = col('#2f5d54');
+      ctx.beginPath(); ctx.moveTo(tx - 9, ty + 2); ctx.lineTo(tx, ty - th); ctx.lineTo(tx + 9, ty + 2); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = col('#f3f8ff');
+      ctx.beginPath(); ctx.moveTo(tx - 4.5, ty - th * 0.6); ctx.lineTo(tx, ty - th); ctx.lineTo(tx + 4.5, ty - th * 0.6); ctx.closePath(); ctx.fill();
+    } else if (dense) {
+      ctx.fillStyle = mixRaw(pal.gr, '#000000', 0.3);
+      ctx.fillRect(tx - 1.5, ty - 4, 3, 6);
+      ctx.beginPath(); ctx.moveTo(tx - 11, ty - 4); ctx.lineTo(tx, ty - th * 0.7); ctx.lineTo(tx + 11, ty - 4); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(tx - 8, ty - th * 0.4); ctx.lineTo(tx, ty - th); ctx.lineTo(tx + 8, ty - th * 0.4); ctx.closePath(); ctx.fill();
+    } else {
+      ctx.fillStyle = pal.gr;
+      ctx.beginPath(); ctx.moveTo(tx - 7, ty + 2); ctx.lineTo(tx, ty - th); ctx.lineTo(tx + 7, ty + 2); ctx.closePath(); ctx.fill();
+    }
   }
 
   /* ---------- world ---------- */
   var RW_SP = 9500, RW_HALF = 1400, WHEEL = 13, START_X = -1150;
   function rwOff(x) { return ((((x + RW_SP / 2) % RW_SP) + RW_SP) % RW_SP) - RW_SP / 2; }
+  function lakeOff(x) { return rwOff(x - RW_SP / 2); }
+  function lakeAt(x) { return Math.abs(lakeOff(x)) < 1000; }
+  function deckAt(x) { return lakeAt(x) && lakeKind(x) === 'water' && Math.abs(lakeOff(x)) < 400; }
+  function waterAt(x) { return lakeAt(x) && lakeKind(x) === 'water' && !deckAt(x); }
+  var PLAT = 300;
+  function stripC(x) { return Math.round((x - 7000) / RW_SP) * RW_SP + 7000; }
+  function stripOk(c) { return !BIO[domBiome(c)].city; }
+  function onStrip(x) { var c = stripC(x); return Math.abs(x - c) < 350 && stripOk(c); }
+  function padAt(x) { return Math.abs(rwOff(x)) < RW_HALF || onStrip(x) || deckAt(x); }
   function gH(x) {
+    if (deckAt(x)) return 36;
     var r = Math.abs(rwOff(x));
     var t = smooth(RW_HALF, RW_HALF + 650, r);
     var hills = 90 + 50 * Math.sin(x * 0.004) + 30 * Math.sin(x * 0.0113 + 1.3) + Math.pow(Math.max(0, Math.sin(x * 0.0013 + 1)), 3) * 270;
-    return t * hills;
+    var lkf = smooth(1000, 2000, Math.abs(lakeOff(x))), hh0 = t * hills * lkf * biomeHF(x);
+    if (BP.a === 5 || BP.b === 5) {
+      var cw = (BP.a === 5 ? 1 - BP.t : 0) + (BP.b === 5 ? BP.t : 0);
+      if (cw > 0.5) hh0 += cw * bldH(x) * lkf * smooth(1600, 4100, Math.abs(rwOff(x)));
+    }
+    var sc0 = stripC(x), sd0 = Math.abs(x - sc0);
+    if (sd0 < 1250 && stripOk(sc0)) hh0 += (PLAT - hh0) * (1 - smooth(350, 1250, sd0)) * t;
+    return hh0;
   }
-  function forestAt(x) { return gH(x) > 25 && Math.sin(x * 0.0017 + 2.2) > 0.2; }
+  function forestAt(x) { return gH(x) > 25 && Math.sin(x * 0.0017 + 2.2) > 0.2 && !deckAt(x) && Math.abs(x - stripC(x)) > 400 && BIO[domBiome(x)].forest !== false; }
   function ringX(i) { return 1800 + i * 520; }
   function ringAlt(i) {
     var x = ringX(i), r = Math.abs(rwOff(x));
@@ -334,8 +454,26 @@ button.danger { border-color: var(--danger) !important; color: var(--danger) !im
   /* ---------- flight model (y up) ---------- */
   var G = 48, TMAX = 72, KL = 0.001339, KD = 0.00803;
 
+  var rnd = Math.random;
+  function seedRnd(n) {
+    var a = n >>> 0;
+    rnd = function () { a |= 0; a = a + 0x6D2B79F5 | 0; var t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  }
+  var CLEAR = { type: 'clear', base: 0, gust: 0, name: 'Clear' };
+  function pickWx(daily) {
+    var r = rnd(), sg = rnd() < 0.5 ? -1 : 1, m = rnd();
+    var w = daily ? [0.1, 0.4, 0.65] : SET.wx === 'off' ? [2, 2, 2] : SET.wx === 'wild' ? [0.15, 0.45, 0.65] : [0.4, 0.65, 0.8];
+    var kt = function (b) { return Math.round(Math.abs(b) * 0.35); };
+    if (r < w[0]) return CLEAR;
+    if (r < w[1]) { var b = sg * (8 + m * 16); return { type: 'wind', base: b, gust: 6 + m * 8, name: (b < 0 ? 'Headwind ' : 'Tailwind ') + kt(b) + ' kt' }; }
+    if (r < w[2]) return { type: 'fog', base: sg * (3 + m * 6), gust: 0, name: 'Fog' };
+    var b2 = sg * (12 + m * 14); return { type: 'storm', base: b2, gust: 16 + m * 8, name: 'Storm, wind ' + kt(b2) + ' kt' };
+  }
+  function windNow() { var w = st.wx; if (!w) return 0; return w.base + w.gust * (Math.sin(st.t * 0.7) + 0.5 * Math.sin(st.t * 1.9 + 1)) * 0.6; }
+  var dailyStart = false, curMis = null;
   var st = null, mode = 'ready', best = 0;
   try { best = parseInt(localStorage.getItem('cloudline-best') || '0', 10) || 0; } catch (e) {}
+  var touchY = null;
   var keys = { up: false, down: false, thrUp: false, thrDn: false, brake: false };
   var parts = [], debris = [], clouds = [], stars = [], shocks = [];
   var flash = 0, scarX0 = null, scarX1 = null, mapBig = false, decals = [], gfires = [];
@@ -351,9 +489,9 @@ button.danger { border-color: var(--danger) !important; color: var(--danger) !im
       c: { body: '#ffffff', accent: '#1fa38f', wing: '#d8e7f7', canopy: '#8fd6ff' }, stars: { pw: 1, lf: 4, rg: 5, tg: 1 } },
     { id: 'falcon', name: 'Falcon', price: 1200, desc: 'Short takeoff, strong climb and slower landings.', tmax: 88, kl: 0.00165, kd: 0.0072, fuel: 0.85, rate: 1.2, tough: 165, sc: 1, jet: false,
       c: { body: '#e9f1ff', accent: '#2e7bff', wing: '#1c4fb5', canopy: '#9fe0ff' }, stars: { pw: 3, lf: 4, rg: 3, tg: 3 } },
-    { id: 'wildcat', name: 'Wildcat', price: 2200, desc: 'Bush plane on big tires. Shrugs off rough landings and forest strips.', tmax: 80, kl: 0.0019, kd: 0.0085, fuel: 0.9, rate: 1.15, tough: 230, sc: 1, jet: false,
+    { id: 'wildcat', float: true, name: 'Wildcat', price: 2200, desc: 'Bush plane on big tires. Shrugs off rough landings and forest strips.', tmax: 80, kl: 0.0019, kd: 0.0085, fuel: 0.9, rate: 1.15, tough: 230, sc: 1, jet: false,
       c: { body: '#f2ead2', accent: '#e07a2f', wing: '#2f5d3f', canopy: '#9fd4e8' }, stars: { pw: 2, lf: 5, rg: 3, tg: 5 } },
-    { id: 'hauler', name: 'Skyhauler', price: 3000, desc: 'Big tanks and a tough frame. Heavy on the controls.', tmax: 96, kl: 0.0016, kd: 0.0078, fuel: 0.55, rate: 0.95, tough: 210, sc: 1, jet: false,
+    { id: 'hauler', float: true, name: 'Skyhauler', price: 3000, desc: 'Big tanks and a tough frame. Heavy on the controls.', tmax: 96, kl: 0.0016, kd: 0.0078, fuel: 0.55, rate: 0.95, tough: 210, sc: 1, jet: false,
       c: { body: '#eef3ea', accent: '#3fae6a', wing: '#2f7d4d', canopy: '#a7e3c0' }, stars: { pw: 3, lf: 3, rg: 5, tg: 5 } },
     { id: 'hawk', name: 'Hawk Racer', price: 6000, desc: 'Fast and sharp. Needs a long runway and a steady hand.', tmax: 115, kl: 0.0013, kd: 0.0068, fuel: 1.1, rate: 1.5, tough: 160, sc: 1, jet: false,
       c: { body: '#ffffff', accent: '#ff3d3d', wing: '#c21f2c', canopy: '#7fd0ff' }, stars: { pw: 4, lf: 2, rg: 2, tg: 2 } },
@@ -389,6 +527,10 @@ button.danger { border-color: var(--danger) !important; color: var(--danger) !im
     { k: 'fx', label: 'Crash effects', opts: [['low', 'Light'], ['high', 'Full']], def: 'high', note: 'Light uses fewer particles for slower phones.' },
     { k: 'shake', label: 'Screen shake', opts: [['on', 'On'], ['off', 'Off']], def: 'on' },
     { k: 'slow', label: 'Crash slow motion', opts: [['on', 'On'], ['off', 'Off']], def: 'on' },
+    { k: 'wx', label: 'Weather', opts: [['off', 'Always clear'], ['normal', 'Normal'], ['wild', 'Often rough']], def: 'normal', note: 'Wind, fog and storms change from flight to flight.' },
+    { k: 'touch', label: 'Touch steering', opts: [['on', 'On'], ['off', 'Off']], def: 'off', note: 'Hold a finger on the screen: above the plane to climb, below it to dive. The farther away, the harder you pitch.' },
+    { k: 'traf', label: 'Air traffic', opts: [['off', 'Off'], ['light', 'Light'], ['busy', 'Busy']], def: 'light', note: 'Other planes, helicopters and bird flocks share the sky. Watch the red TRAFFIC arrows.' },
+    { k: 'ck', label: 'Instrument panel', opts: [['on', 'On'], ['off', 'Off']], def: 'off', note: 'Airspeed, horizon and altimeter dials. Also on the COCKPIT button.' },
     { k: 'cop', label: 'Co-pilot Sam', opts: [['off', 'Off'], ['alerts', 'Alerts only'], ['full', 'Full commentary']], def: 'full', note: 'Sam talks you through the flight in a text bubble.' },
     { k: 'voice', label: 'Co-pilot voice', opts: [['on', 'On'], ['off', 'Off']], def: ('speechSynthesis' in window) ? 'on' : 'off', note: 'Reads the bubble aloud if your device has a voice. Follows the Sound setting.' },
     { k: 'units', label: 'Units', opts: [['kt', 'Knots, feet'], ['metric', 'km/h, meters']], def: 'kt' }
@@ -408,9 +550,13 @@ button.danger { border-color: var(--danger) !important; color: var(--danger) !im
   var SENS = { low: 0.7, normal: 1, high: 1.35 }, DM = { easy: 1.35, normal: 1, hard: 0.75 }, EMF = { off: Infinity, rare: 1.8, normal: 1, often: 0.55 }, VOL = { off: 0, low: 0.35, med: 0.7, high: 1 };
 
   function reset() {
+    var isD = dailyStart; dailyStart = false;
+    if (!isD) rnd = Math.random;
+    var wx0 = pickWx(isD);
     st = { x: START_X, h: gH(START_X) + WHEEL, vx: 0, vy: 0, th: 0, thr: 1, fuel: 100, grounded: true, t: 0, score: 0, rings: 0, landings: 0,
-           plid: save.sel, cash: 0, earned: 0, crashed: false, got: {}, landedAt: {}, stall: false, prop: 0, td: null, em: null, emNext: (26 + Math.random() * 14) * EMF[SET.em], airT: 0, emDone: 0, gustT: 0, crashT: 0, crashR: 0, sev: 1, fireOn: false, boomT: -1, boom2: -1, airDist: 0 };
+           plid: save.sel, cash: 0, earned: 0, crashed: false, got: {}, landedAt: {}, stall: false, prop: 0, td: null, em: null, emNext: (26 + rnd() * 14) * (isD ? 1 : EMF[SET.em]), airT: 0, emDone: 0, gustT: 0, crashT: 0, crashR: 0, sev: 1, fireOn: false, boomT: -1, boom2: -1, airDist: 0 };
     st.landedAt[0] = true;
+    st.traf = []; st.trT = 14; st.hit = null; st.wx = wx0; st.wind = 0; st.daily = isD; st.mis = null; st.sgT = 1; st.bolt = 6;
     var d0 = save.dmg[save.sel] || {};
     st.dmg = { e: d0.e || 0, w: d0.w || 0, g: d0.g || 0 };
     st.cp = { chat: 14 }; st.rec = []; st.recT = 0; st.events = []; st.report = null; st.fl = { stall: 0, terr: 0, sink: 0 }; st.lab = false;
@@ -457,10 +603,11 @@ button.danger { border-color: var(--danger) !important; color: var(--danger) !im
     var gh = gH(st.x), ix = st.x, ih = Math.max(st.h, gh + 10);
     st.forestCrash = forestAt(ix) && ih - gh < 90;
     st.crush = clamp((sev - 0.5) * 0.4 + (steep ? 0.2 : 0), 0, 0.55);
-    shake = Math.min(1.2, 0.35 + sev * 0.45); flash = sev > 1 ? 0.7 : 0.25;
-    st.fireOn = st.fuel > 4;
-    st.boomT = (sev > 1.1 && st.fuel > 10) ? 0.06 : -1;
-    st.boom2 = (sev > 1.35 && st.fuel > 40) ? 0.9 : -1;
+    shake = Math.min(1.2, 0.35 + sev * 0.45); flash = (sev > 1 && !waterAt(st.x)) ? 0.7 : 0.25;
+    st.fireOn = st.fuel > 4 && !waterAt(st.x);
+    if (waterAt(st.x)) for (var wq2 = 0; wq2 < 40; wq2++) emit({ x: st.x + rand(-30, 30), h: gH(st.x) + 2, vx: rand(-120, 120), vy: rand(40, 260), life: rand(0.8, 1.6), max: 1.6, r: rand(2, 6), c: '#bfe6ff', g: 300 });
+    st.boomT = (sev > 1.1 && st.fuel > 10 && !waterAt(st.x)) ? 0.06 : -1;
+    st.boom2 = (sev > 1.35 && st.fuel > 40 && !waterAt(st.x)) ? 0.9 : -1;
     var kinds = sev < 0.8 ? ['fus', 'wing', 'wheel', 'canopy'] : ['fus', 'wing', 'wing', 'tail', 'eng', 'prop', 'wheel', 'wheel', 'canopy', 'canopy'];
     kinds.forEach(function (k) {
       var fus = k === 'fus';
@@ -500,6 +647,7 @@ button.danger { border-color: var(--danger) !important; color: var(--danger) !im
   function finish(safe) {
     st.crashed = !safe;
     if (st.lab) { st.earned = 0; return; }
+    if (st.daily) { DAILY.best = Math.max(DAILY.best, Math.floor(st.score)); persistDaily(); }
     st.earned = Math.floor(st.cash);
     if (!safe) save.dmg[st.plid] = { e: 0, w: 0, g: 0 };
     if (st.earned > 0) save.money += st.earned;
@@ -527,13 +675,24 @@ button.danger { border-color: var(--danger) !important; color: var(--danger) !im
     $('oEm').textContent = st.emDone;
     $('ovOver').classList.toggle('crashview', st.crashed);
     $('btnRep').hidden = !(st.crashed && st.report);
+    var om = $('oMis'), mtxt = '';
+    if (st.mis) mtxt = st.mis.state === 'done' ? 'Contract complete: ' + st.mis.title + '  +$' + st.misPay : 'Contract failed: ' + st.mis.title;
+    if (st.daily) mtxt += (mtxt ? '   ' : '') + 'Daily best: ' + DAILY.best.toLocaleString();
+    om.hidden = !mtxt; om.textContent = mtxt;
     $('ovOver').hidden = false;
     try { $('btnAgain').focus(); } catch (e) {}
   }
 
-  function start() {
+  var lastDaily = false;
+  function start(daily) {
+    daily = daily === true; lastDaily = daily;
+    var dm = null;
+    if (daily) { seedRnd(daySeed()); dm = dailyMission(); dailyStart = true; }
     reset();
+    if (daily) st.mis = JSON.parse(JSON.stringify(dm));
+    else if (curMis) st.mis = JSON.parse(JSON.stringify(curMis));
     mode = 'play';
+    $('ovMis').hidden = true;
     $('ovStart').hidden = true;
     $('ovOver').hidden = true;
     $('ovShop').hidden = true;
@@ -583,6 +742,7 @@ button.danger { border-color: var(--danger) !important; color: var(--danger) !im
   function copUpdate(dt) {
     var c = st.cp, pl = plane(st.plid), v = Math.sqrt(st.vx * st.vx + st.vy * st.vy), kt = v * 0.35;
     var agl = st.h - WHEEL - gH(st.x);
+    if (!c.wxs && st.t > 5 && st.wx.type !== 'clear') { c.wxs = 1; say(st.wx.type === 'fog' ? 'Fog today. Visibility is poor, trust the map.' : st.wx.type === 'storm' ? 'Storm today. Expect turbulence and gusts.' : 'Weather: ' + st.wx.name.toLowerCase() + '. Watch the windsock.', 1, 'wx'); }
     if (!c.hello && st.t > 0.8) { c.hello = 1; say('Sam here. Cleared for takeoff. Full throttle, keep it straight.', 1, 'hello'); }
     if (st.grounded) {
       c.air = 0;
@@ -598,6 +758,12 @@ button.danger { border-color: var(--danger) !important; color: var(--danger) !im
       var rk = Math.round((st.x + d) / RW_SP);
       if (d - RW_HALF > 0 && d - RW_HALF < 2600 && c.rwk !== rk && st.vx > 40) { c.rwk = rk; say('Runway ahead. Line up and slow down.', 1, 'rw'); }
     }
+    var bk = domBiome(st.x);
+    if (c.bio === undefined) c.bio = bk; else if (bk !== c.bio) { c.bio = bk; say('Now entering ' + BIO[bk].name + '.', 1, 'bio'); }
+    var sn = Math.ceil((st.x - 7000) / RW_SP) * RW_SP + 7000;
+    if (!st.grounded && sn - st.x > 0 && sn - st.x < 3000 && c.strip !== sn && stripOk(sn)) { c.strip = sn; say('Mountain strip ahead, up on the plateau. Short and high, come in slow.', 1, 'strip'); }
+    var ln = Math.ceil((st.x - RW_SP / 2) / RW_SP) * RW_SP + RW_SP / 2;
+    if (!st.grounded && ln - st.x > 0 && ln - st.x < 3200 && c.carr !== ln && lakeKind(ln) === 'water') { c.carr = ln; say('Carrier ahead on the water. Touch down and the wires will catch you.', 1, 'carr'); }
     c.stallOn = st.stall; c.sinkOn = !st.grounded && agl < 220 && st.vy < -150;
     if (st.fuel > 60) { c.f1 = 0; c.f2 = 0; }
     if (!c.f1 && st.fuel < 25) { c.f1 = 1; say('Fuel is getting low. Find a runway.', 2, 'fuel1'); }
@@ -646,7 +812,11 @@ button.danger { border-color: var(--danger) !important; color: var(--danger) !im
     fire: 'Cut the throttle below 30% before using the extinguisher, then land as soon as you can.',
     leak: 'Head for the nearest runway at once. The fuel will not last.',
     bird: 'Keep the nose level and fly on reduced power until the engine recovers.',
-    turb: 'Make small pitch corrections and keep your speed up.'
+    turb: 'Make small pitch corrections and keep your speed up.',
+    stuck: 'Control speed with pitch and land. The engine cuts on the ground.',
+    hyd: 'Plan a long, gentle approach. Pitch is slow to respond.',
+    gear: 'Touch down as softly as you can.',
+    crack: 'Avoid hard pulls and land soon, the wing is cracking.'
   };
   function buildReport(why, v, ang) {
     var pl = plane(st.plid), kt = v * 0.35, sink = Math.max(0, -st.vy);
@@ -667,6 +837,7 @@ button.danger { border-color: var(--danger) !important; color: var(--danger) !im
     if (st.th < -0.25) f.push(['med', 'Nose ' + Math.round(-st.th * 57.3) + '\u00b0 low at impact']);
     else if (st.th > 0.5) f.push(['med', 'Nose ' + Math.round(st.th * 57.3) + '\u00b0 high at impact (tail strike)']);
     if (st.thr > 0.7 && ang > 0.5) f.push(['med', 'Power still at ' + Math.round(st.thr * 100) + '% in a steep descent']);
+    if (st.wx && st.wx.type !== 'clear' && !st.lab) f.push(['info', 'Weather: ' + st.wx.name]);
     if (!onRw) f.push(['info', 'Impact outside a runway (' + terrain.toLowerCase() + ')']);
     if (dmgTotal(st.dmg) > 0) f.push(['info', 'Existing damage: engine ' + st.dmg.e + '%, wings ' + st.dmg.w + '%, gear ' + st.dmg.g + '%']);
     var primary, tip;
@@ -677,6 +848,7 @@ button.danger { border-color: var(--danger) !important; color: var(--danger) !im
     else if (sink > tough * 0.8 || kt > 90) { primary = 'Unstable approach'; tip = 'Slow down, flatten the descent and level the nose before touchdown. Brake only after the wheels are down.'; }
     else if (st.th < -0.25 || st.th > 0.5) { primary = 'Aircraft attitude'; tip = 'Keep the nose a few degrees above the horizon on touchdown.'; }
     else { primary = 'Loss of control'; tip = 'Keep your speed above stall and watch the height readout near the ground.'; }
+    if (st.hit) { primary = 'Mid-air collision'; tip = 'Watch for TRAFFIC arrows and Sam\u2019s calls. Change altitude early, not at the last second.'; f.unshift(['high', 'Collided with a ' + st.hit]); }
     if (st.lab) { primary = 'Crash lab test'; tip = 'Try a shallower angle or a lower speed to see what this plane can survive. Tougher planes take harder hits.'; }
     return { why: why, primary: primary, tip: tip, factors: f, rec: rec, events: st.events.slice(), t: st.t, pl: pl, terrain: terrain,
       stats: [['Impact speed', fmtSpd(kt)], ['Descent rate', fmtVS(sink)], ['Impact angle', Math.round(ang * 57.3) + '\u00b0'], ['Nose pitch', Math.round(st.th * 57.3) + '\u00b0'],
@@ -689,7 +861,11 @@ button.danger { border-color: var(--danger) !important; color: var(--danger) !im
     fire: { title: 'ENGINE FIRE', sub: 'Cut the throttle below 30%, then use the extinguisher.', pay: 250 },
     leak: { title: 'FUEL LEAK', sub: 'Fuel is draining fast. Land on a runway.', pay: 250 },
     bird: { title: 'BIRD STRIKE', sub: 'Engine damaged. Power is reduced for a while.', pay: 120 },
-    turb: { title: 'TURBULENCE', sub: 'Hold the nose steady until it passes.', pay: 100 }
+    turb: { title: 'TURBULENCE', sub: 'Hold the nose steady until it passes.', pay: 100 },
+    stuck: { title: 'THROTTLE STUCK', sub: 'The lever is jammed. Steer with the nose and land; the engine cuts on the ground.', pay: 260 },
+    hyd: { title: 'HYDRAULICS LOST', sub: 'Pitch controls are heavy. Plan a long, gentle approach.', pay: 280 },
+    gear: { title: 'GEAR JAMMED', sub: 'Wheels will not lock. Land very gently, ideally on a runway.', pay: 300 },
+    crack: { title: 'CRACKED WING', sub: 'The wing weakens with every pull. Fly gently and land soon.', pay: 320 }
   };
   var actx = null, master = null, noiseBuf = null, hum = null;
   function applyVol() { if (master) master.gain.value = VOL[SET.sound]; }
@@ -765,6 +941,8 @@ button.danger { border-color: var(--danger) !important; color: var(--danger) !im
     if (mapBig) { mapBig = false; mapc.classList.remove('big'); sizeMap(); }
     beep(880, 0.15, 0); beep(660, 0.15, 0.22); beep(880, 0.15, 0.44);
     shake = Math.max(shake, 0.25);
+    if (type === 'stuck') st.em.lock = Math.max(0.55, st.thr);
+    if (type === 'crack') st.em.acc = 0;
     if (type === 'bird') {
       var n = noseOf();
       for (var i = 0; i < 18; i++) emit({ x: n.x, h: n.h, vx: st.vx * 0.2 + rand(-120, 120), vy: rand(-60, 120), life: rand(0.7, 1.4), max: 1.4, r: rand(2, 4), c: i % 3 ? '#f2f6fc' : '#6b5a44', g: 90 });
@@ -778,14 +956,14 @@ button.danger { border-color: var(--danger) !important; color: var(--danger) !im
     toast(msg + '  +$' + pay);
     st.events.push({ t: st.t, text: 'Resolved: ' + msg.toLowerCase() });
     say('Good work. ' + msg + '.', 2, 'emok', 0);
-    st.em = null; st.emNext = st.airT + (30 + Math.random() * 25) * EMF[SET.em];
+    st.em = null; st.emNext = st.airT + (30 + rnd() * 25) * (st.daily ? 1 : EMF[SET.em]);
     beep(1040, 0.12, 0); beep(1320, 0.18, 0.15);
   }
   function triggerEm() {
     if (mode !== 'play') return;
     if (st.em) { toast('Handle the current emergency first'); return; }
     if (st.grounded || st.h - WHEEL - gH(st.x) < 60) { toast('Get airborne first'); return; }
-    var types = ['engine', 'fire', 'leak', 'bird', 'turb'];
+    var types = ['engine', 'fire', 'leak', 'bird', 'turb', 'stuck', 'hyd', 'gear', 'crack'];
     startEm(types[Math.floor(Math.random() * types.length)]);
     st.em.manual = true;
     toast('Practice emergency: half pay');
@@ -802,8 +980,8 @@ button.danger { border-color: var(--danger) !important; color: var(--danger) !im
     if (!e) {
       var agl = st.h - WHEEL - gH(st.x);
       if (!st.grounded && st.airT > st.emNext && agl > 120 && st.vx > 80) {
-        var r = Math.random();
-        startEm(r < 0.25 ? 'engine' : r < 0.45 ? 'fire' : r < 0.65 ? 'leak' : r < 0.85 ? 'bird' : 'turb');
+        var r = rnd();
+        startEm(r < 0.2 ? 'engine' : r < 0.35 ? 'fire' : r < 0.5 ? 'leak' : r < 0.65 ? 'bird' : r < 0.75 ? 'turb' : r < 0.83 ? 'stuck' : r < 0.9 ? 'hyd' : r < 0.95 ? 'gear' : 'crack');
       }
       return thr;
     }
@@ -841,6 +1019,14 @@ button.danger { border-color: var(--danger) !important; color: var(--danger) !im
     } else if (e.type === 'bird') {
       thr *= 0.55;
       if (e.t > 22) resolveEm('Engine recovered', EMS.bird.pay);
+    } else if (e.type === 'stuck') {
+      if (st.grounded) e.lock = Math.max(0, e.lock - 0.6 * dt);
+      st.thr = e.lock; thr = st.fuel > 0 ? e.lock : 0;
+    } else if (e.type === 'crack') {
+      if (!st.grounded) {
+        e.acc += dt * ((keys.up || keys.down) ? 2.4 : 0.7);
+        if (e.acc >= 5) { e.acc -= 5; addDmg('w', 5, 'cracked wing'); if (st.dmg.w >= 100) { crash('The cracked wing snapped off. Pull gently and land sooner.'); return thr; } }
+      }
     } else if (e.type === 'turb') {
       st.gustT -= dt;
       if (st.gustT <= 0) { st.vy += rand(-90, 90); st.th += rand(-0.12, 0.12); st.gustT = rand(0.35, 0.8); shake = Math.max(shake, 0.15); }
@@ -854,9 +1040,21 @@ button.danger { border-color: var(--danger) !important; color: var(--danger) !im
     st.t += dt;
     if (st.lab) { labStep(dt); return; }
     var pl = plane(st.plid);
-    var v = Math.sqrt(st.vx * st.vx + st.vy * st.vy);
-    var gam = v > 10 ? Math.atan2(st.vy, st.vx) : st.th;
+    st.wind = windNow();
+    var rvx = st.vx - st.wind; if (st.grounded) rvx = Math.max(rvx, 0);
+    var v = Math.sqrt(rvx * rvx + st.vy * st.vy);
+    var gam = (v > 10 && rvx > 0) ? Math.atan2(st.vy, rvx) : st.th;
+    if (st.wx.type === 'storm' && !st.grounded) {
+      st.sgT -= dt;
+      if (st.sgT <= 0) { st.vy += rand(-70, 70); st.th += rand(-0.09, 0.09); st.sgT = rand(0.5, 1.3); shake = Math.max(shake, 0.12); }
+      st.bolt -= dt; if (st.bolt <= 0) { st.bolt = rand(5, 14); flash = 0.55; }
+    }
     var u = (keys.up ? 1 : 0) - (keys.down ? 1 : 0);
+    if (touchY !== null && SET.touch === 'on' && u === 0) {
+      var tr = cv.getBoundingClientRect(), tk = tr.height / H, py = tr.top + syOf(st.h) * tk;
+      var dy = (py - touchY) / tk;
+      if (Math.abs(dy) > 14) u = clamp(dy / 90, -1, 1);
+    }
 
     if (keys.thrUp) st.thr = Math.min(1, st.thr + 0.6 * dt);
     if (keys.thrDn) st.thr = Math.max(0, st.thr - 0.6 * dt);
@@ -865,7 +1063,7 @@ button.danger { border-color: var(--danger) !important; color: var(--danger) !im
     if (mode !== 'play') return;
     thr *= 1 - 0.5 * st.dmg.e / 100;
 
-    st.th += u * pl.rate * SENS[SET.sens] * dt;
+    st.th += u * pl.rate * SENS[SET.sens] * (st.em && st.em.type === 'hyd' ? 0.4 : 1) * dt;
     if (!st.grounded && st.dmg.w > 15) st.th -= (st.dmg.w / 100) * 0.12 * dt;
     if (u === 0 && !st.grounded) st.th += (gam - st.th) * 0.5 * dt;
 
@@ -884,7 +1082,8 @@ button.danger { border-color: var(--danger) !important; color: var(--danger) !im
     var ay = T * Math.sin(st.th) - D * Math.sin(gam) + L * Math.cos(gam) - G;
 
     if (st.grounded) {
-      ax = T - pl.kd * v * v * 0.04 - (st.vx > 1 ? 14 + (st.dmg.g > 60 ? 60 : 0) + (keys.brake ? 150 * (1 - 0.6 * st.dmg.g / 100) : 0) + (Math.abs(rwOff(st.x)) < RW_HALF ? 0 : (forestAt(st.x) ? 130 : 70)) : 0);
+      ax = T - pl.kd * v * v * 0.04 - (st.vx > 1 ? 14 + (st.dmg.g > 60 ? 60 : 0) + (keys.brake ? 150 * (1 - 0.6 * st.dmg.g / 100) : 0) + (Math.abs(rwOff(st.x)) < RW_HALF ? 0 : deckAt(st.x) ? (st.thr < 0.5 ? 180 : 0) : (lakeAt(st.x) ? (lakeKind(st.x) === 'ice' ? 12 : lakeKind(st.x) === 'water' ? 45 : 70) : (forestAt(st.x) ? 130 : BIO[domBiome(st.x)].drag))) : 0);
+      if (deckAt(st.x) && thr > 0.85) ax += 170;
       if (ay > 0.5 && st.th > 0.03) st.grounded = false;
       else { ay = 0; st.vy = 0; }
     }
@@ -897,18 +1096,31 @@ button.danger { border-color: var(--danger) !important; color: var(--danger) !im
     if (!st.grounded) { st.score += st.vx * dt / 25; st.cash += st.vx * dt / 80; }
 
     // ground contact
-    var gh = gH(st.x), onRw = Math.abs(rwOff(st.x)) < RW_HALF;
+    var gh = gH(st.x), onRw = padAt(st.x), wat = waterAt(st.x);
+    if (st.grounded && (st.h - WHEEL) - gh > 6) st.grounded = false;
+    if (!st.lab && gh - (st.h - WHEEL) > 7 && (BIO[domBiome(st.x)].city || deckAt(st.x))) { crash(deckAt(st.x) ? 'Hit the side of the carrier. Land on the deck from above.' : 'Flew into a building. Climb above the skyline before the city.'); return; }
+    if (lakeAt(st.x) && lakeKind(st.x) === 'lava' && st.h - WHEEL <= gh && !st.lab) { crash('Landed in the lava lake. Nothing survives that.'); return; }
+    if (wat && !st.grounded && st.h - WHEEL <= gh) {
+      var wsink = -st.vy, wtf = pl.tough * DM[SET.diff] * (st.dmg.g > 60 ? 0.65 : 1);
+      if (!pl.float) { crash('Ditched in the lake. Only floatplanes (Wildcat, Skyhauler) can land on water.'); return; }
+      if (wsink > wtf * 0.7 || st.vx > 230 || ((st.th > 0.5 || st.th < -0.25) && (wsink > 60 || st.vx > 140))) { crash('Too hard on the water. Come in slow and level, like a floatplane.'); return; }
+      for (var wq = 0; wq < 14; wq++) parts.push({ x: st.x - 10, h: gh + 3, vx: rand(-90, 40), vy: rand(30, 110), life: 0.9, max: 0.9, r: rand(2, 5), c: '#bfe6ff', g: 260 });
+      st.events.push({ t: st.t, text: 'Water landing' });
+      say('Splashdown. Nice and smooth.', 2, 'td', 3);
+      st.th = 0; st.grounded = true; st.vy = 0; st.h = gh + WHEEL; st.td = { k: 'w', sink: wsink };
+    }
     if (st.h - WHEEL <= gh) {
       if (!st.grounded) {
         var sink = -st.vy;
         var badTilt = st.th > 0.5 || st.th < -0.25;
-        var tf = pl.tough * DM[SET.diff] * (st.dmg.g > 60 ? 0.65 : 1);
+        var tf = pl.tough * DM[SET.diff] * (st.dmg.g > 60 ? 0.65 : 1) * (st.em && st.em.type === 'gear' ? 0.6 : 1);
         if (sink > tf) { crash(onRw ? 'Hard landing. You were descending too fast at touchdown.' : 'You hit the terrain at high speed. Climb earlier, or aim for a runway.'); return; }
         if (badTilt && (sink > 60 || st.vx > 140)) { crash(st.th < 0 ? 'Nose first. Raise the nose a little before touchdown.' : 'Tail strike. The nose was too high at touchdown.'); return; }
         var inF = !onRw && forestAt(st.x);
         if (inF && (sink > tf * 0.5 || st.vx > 170)) { crash('You hit the trees too fast. To land in a forest, slow right down and come in level.'); return; }
         if (!onRw && !inF && (sink > tf * 0.6 || st.vx > 200)) { crash('You hit the terrain too fast. Slow down or aim for a runway.'); return; }
         var ratio = sink / tf;
+        if (st.em && st.em.type === 'gear') addDmg('g', 35, 'jammed gear');
         if (ratio > 0.45) addDmg('g', (ratio - 0.45) * 90, 'hard landing');
         if (ratio > 0.55) addDmg('w', (ratio - 0.55) * 55, 'hard landing');
         if (ratio > 0.85) addDmg('e', 10, 'hard landing');
@@ -919,10 +1131,10 @@ button.danger { border-color: var(--danger) !important; color: var(--danger) !im
         say(ratio < 0.25 ? 'Smooth touchdown. Nice one.' : ratio < 0.5 ? 'Firm landing, but we are down.' : 'Hard landing! Check the damage.', 2, 'td', 3);
         st.th = 0;
         st.grounded = true; st.vy = 0; st.h = gh + WHEEL;
-        st.td = { k: Math.round(st.x / RW_SP), sink: sink };
+        st.td = { k: deckAt(st.x) ? 'd' + Math.round((st.x - RW_SP / 2) / RW_SP) : onStrip(st.x) ? 's' + Math.round((st.x - 7000) / RW_SP) : Math.round(st.x / RW_SP), sink: sink };
         for (var q = 0; q < 8; q++) parts.push({ x: st.x - 20, h: gh + 4, vx: rand(-80, 20), vy: rand(10, 70), life: 0.7, max: 0.7, r: rand(3, 6), c: '#c9c2b4', soft: true });
       } else {
-        if (!onRw && st.vx > 120) { crash('You rolled off the runway into the hills.'); return; }
+        if (!onRw && !wat && st.vx > 120) { crash('You rolled off the runway into the hills.'); return; }
         st.h = gh + WHEEL;
       }
     }
@@ -933,8 +1145,13 @@ button.danger { border-color: var(--danger) !important; color: var(--danger) !im
       var bonus = st.td.sink < 50 ? 300 : st.td.sink < 90 ? 100 : 0;
       st.score += 500 + bonus; st.cash += 300 + (bonus === 300 ? 200 : bonus === 100 ? 80 : 0);
       toast('Landed  +' + (500 + bonus) + (bonus === 300 ? '  smooth' : ''));
+      if (typeof st.td.k === 'string') { st.cash += 400; st.score += 300; toast((st.td.k.charAt(0) === 'd' ? 'Carrier' : 'Mountain strip') + ' landing  +$400'); }
     }
-    if (st.grounded && !onRw && forestAt(st.x) && st.vx < 20) {
+    if (st.grounded && wat && st.vx < 20 && st.td && st.td.k === 'w') {
+      var wk = 'w' + Math.round((st.x - RW_SP / 2) / RW_SP);
+      if (!st.landedAt[wk]) { st.landedAt[wk] = true; st.landings++; st.score += 450; st.cash += 350; toast('Water landing  +$350'); }
+    }
+    if (st.grounded && !onRw && !wat && forestAt(st.x) && st.vx < 20) {
       var fk = 'f' + Math.round(st.x / 900);
       if (!st.landedAt[fk]) { st.landedAt[fk] = true; st.landings++; st.score += 400; st.cash += 250; toast('Forest landing  +$250'); }
     }
@@ -954,6 +1171,9 @@ button.danger { border-color: var(--danger) !important; color: var(--danger) !im
       }
     }
 
+    updateTraffic(dt);
+    if (mode !== 'play') return;
+    misUpdate();
     copUpdate(dt);
     st.recT += dt;
     if (st.recT >= 0.1) { st.recT -= 0.1; record(); }
@@ -994,6 +1214,14 @@ button.danger { border-color: var(--danger) !important; color: var(--danger) !im
         return;
       }
       d.vy -= 300 * dt; d.x += d.vx * dt; d.h += d.vy * dt; d.a += d.wv * dt;
+      if (waterAt(d.x) && d.h < 9) {
+        var lite = d.k === 'wing' || d.k === 'tail' || d.k === 'canopy', lag = lite ? 5 : 0.8;
+        if (!d.wet) { d.wet = 1; d.sunk = 0; for (var sq = 0; sq < 8; sq++) emit({ x: d.x, h: 2, vx: rand(-70, 70), vy: rand(30, 130), life: rand(0.5, 1), max: 1, r: rand(2, 4), c: '#bfe6ff', g: 300 }); }
+        d.sunk += dt; d.vx *= 1 - 1.6 * dt; d.wv *= 1 - 2 * dt;
+        if (d.sunk < lag) { d.h = 3 + Math.sin(d.sunk * 5 + di) * 1.5; d.vy = 0; }
+        else { d.vy = -28; d.fade = Math.max(0, 1 - (d.sunk - lag) / 2.5); }
+        return;
+      }
       var g = gH(d.x) + (d.k === 'wheel' ? 5 : d.k === 'fus' ? 7 : 3);
       if (d.h < g) {
         var hit = -d.vy;
@@ -1281,7 +1509,7 @@ button.danger { border-color: var(--danger) !important; color: var(--danger) !im
 
   function render() {
     ctx.setTransform(dpr * S, 0, 0, dpr * S, 0, 0);
-    var pal = palette(camX);
+    var pal = palette(camX); applyBiome(pal, camX + W * 0.5);
     var g = ctx.createLinearGradient(0, 0, 0, H);
     g.addColorStop(0, pal.top); g.addColorStop(1, pal.bot);
     ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
@@ -1310,6 +1538,39 @@ button.danger { border-color: var(--danger) !important; color: var(--danger) !im
     for (var x = 0; x <= W + 8; x += 8) ctx.lineTo(x, syOf(gH(camX + x)));
     ctx.lineTo(W + 8, H + 3000); ctx.closePath(); ctx.fill();
 
+    var cc0 = Math.floor(camX / 140), cc1 = Math.floor((camX + W) / 140);
+    for (var cc = cc0; cc <= cc1; cc++) {
+      var cx0 = cc * 140; biomeParts(cx0 + 70);
+      var cwc = (BP.a === 5 ? 1 - BP.t : 0) + (BP.b === 5 ? BP.t : 0);
+      if (cwc < 0.55 || bldH(cx0 + 70) <= 0) continue;
+      var roof = gH(cx0 + 70); if (roof < 30) continue;
+      var bx = sxOf(cx0 + 8), bw = 124, byTop = syOf(roof), byBot = syOf(0);
+      ctx.fillStyle = 'rgba(255,255,255,0.16)'; ctx.fillRect(bx - 2, byTop, bw + 4, 3);
+      var lit = pal.night > 0.3;
+      for (var wy = byTop + 10; wy < byBot - 8; wy += 13) {
+        for (var wxx = 0; wxx < 7; wxx++) {
+          var wh2 = Math.abs(Math.sin(cc * 91.7 + wy * 0.13 + wxx * 17.3) * 9999) % 1;
+          if (lit) { if (wh2 > 0.45) continue; ctx.fillStyle = 'rgba(255,226,154,0.85)'; }
+          else { ctx.fillStyle = wh2 > 0.7 ? 'rgba(210,225,245,0.5)' : 'rgba(110,145,185,0.45)'; }
+          ctx.fillRect(bx + 6 + wxx * 17, wy, 9, 6);
+        }
+      }
+      if (roof > 260) {
+        ctx.fillStyle = '#69738a'; ctx.fillRect(bx + bw / 2 - 1, byTop - 22, 2, 22);
+        if (Math.floor(performance.now() / 600 + cc) % 2) { ctx.fillStyle = '#ff4d3d'; ctx.beginPath(); ctx.arc(bx + bw / 2, byTop - 23, 2.6, 0, 7); ctx.fill(); }
+      }
+    }
+
+    biomeParts(camX + W * 0.5);
+    var edge = BIO[BP.a].edge, ew = 1 - BP.t;
+    if (edge && ew > 0.5) {
+      ctx.lineWidth = edge === 'snow' ? 3 : 2.5; ctx.lineJoin = 'round';
+      ctx.strokeStyle = edge === 'snow' ? mixRaw('#ffffff', '#2a3555', pal.dk || 0) : 'rgba(255,' + Math.round(100 + 40 * Math.sin(performance.now() / 400)) + ',40,0.75)';
+      ctx.beginPath();
+      for (var ex = 0; ex <= W + 8; ex += 8) { if (ex === 0) ctx.moveTo(ex, syOf(gH(camX + ex)) + 1); else ctx.lineTo(ex, syOf(gH(camX + ex)) + 1); }
+      ctx.stroke();
+    }
+
     if (scarX0 !== null && scarX1 - scarX0 > 8) {
       ctx.strokeStyle = 'rgba(28,20,14,0.6)'; ctx.lineWidth = 5; ctx.lineCap = 'round';
       ctx.beginPath();
@@ -1323,16 +1584,67 @@ button.danger { border-color: var(--danger) !important; color: var(--danger) !im
       else { ctx.fillStyle = 'rgba(55,38,24,0.9)'; ctx.beginPath(); ctx.ellipse(gx, gy + 3, dc.w * 0.6, 7, 0, 0, 7); ctx.fill(); ctx.strokeStyle = 'rgba(120,92,62,0.8)'; ctx.lineWidth = 3; ctx.stroke(); }
     });
 
+    // lakes
+    var lc0 = Math.floor((camX - 1000 - RW_SP / 2) / RW_SP), lc1 = Math.ceil((camX + W + 1000 - RW_SP / 2) / RW_SP);
+    for (var lk = lc0; lk <= lc1; lk++) {
+      var lcx = lk * RW_SP + RW_SP / 2, lx0 = sxOf(lcx - 1000), lx1 = sxOf(lcx + 1000), ly = syOf(0);
+      if (lx1 < -5 || lx0 > W + 5) continue;
+      var wg = ctx.createLinearGradient(0, ly, 0, ly + 260);
+      var lkind = lakeKind(lcx), c0 = '#3d92c8', c1 = '#1b5a8c', hl = 'rgba(255,255,255,0.35)';
+      if (lkind === 'ice') { c0 = '#d4ecf8'; c1 = '#8fb8d4'; hl = 'rgba(255,255,255,0.7)'; }
+      else if (lkind === 'lava') { c0 = '#ff8a2a'; c1 = '#a3200c'; hl = 'rgba(255,225,120,0.85)'; }
+      else if (BIO[domBiome(lcx)].skyBot && domBiome(lcx) === 3) { c0 = '#2fc4b8'; c1 = '#13787a'; }
+      wg.addColorStop(0, lkind === 'lava' ? c0 : mixRaw(c0, '#16305a', pal.night)); wg.addColorStop(1, lkind === 'lava' ? c1 : mixRaw(c1, '#0a1530', pal.night));
+      ctx.fillStyle = wg; ctx.fillRect(lx0, ly, lx1 - lx0, 3000);
+      ctx.strokeStyle = hl; ctx.lineWidth = 1.5; ctx.beginPath();
+      var tw = performance.now() / 600;
+      for (var wxp = Math.max(lx0, 0); wxp < Math.min(lx1, W); wxp += 6) { var wyy = ly + 2 + Math.sin(wxp * 0.05 + tw) * 1.6; if (wxp === Math.max(lx0, 0)) ctx.moveTo(wxp, wyy); else ctx.lineTo(wxp, wyy); }
+      ctx.stroke();
+    }
+
+    // mountain strips
+    var sk0 = Math.floor((camX - 7000 - 500) / RW_SP), sk1 = Math.ceil((camX + W + 500 - 7000) / RW_SP);
+    for (var sk = sk0; sk <= sk1; sk++) {
+      var scx = 7000 + sk * RW_SP; if (!stripOk(scx)) continue;
+      var stx0 = sxOf(scx - 350), sty = syOf(PLAT);
+      if (stx0 > W + 10 || stx0 + 700 < -10) continue;
+      ctx.fillStyle = mixRaw('#8b7a5e', '#1a1a22', pal.night * 0.7); ctx.fillRect(stx0, sty - 2, 700, 7);
+      ctx.fillStyle = 'rgba(255,255,255,0.8)'; ctx.fillRect(stx0 + 4, sty - 2, 3, 7); ctx.fillRect(stx0 + 693, sty - 2, 3, 7);
+      for (var sl = 0; sl <= 700; sl += 100) { ctx.fillStyle = pal.night > 0.3 ? '#ffe9a0' : '#c9c2a0'; ctx.fillRect(stx0 + sl - 1.5, sty - 5, 3, 3); }
+      ctx.fillStyle = '#5a4a38'; ctx.fillRect(stx0 - 46, sty - 22, 26, 22); ctx.fillStyle = '#7a3b2b'; ctx.fillRect(stx0 - 49, sty - 27, 32, 6);
+      ctx.fillStyle = '#69738a'; ctx.fillRect(stx0 + 716, sty - 34, 2, 36);
+      ctx.fillStyle = '#ff7a3d'; ctx.beginPath(); ctx.moveTo(stx0 + 718, sty - 34); ctx.lineTo(stx0 + 738 + Math.sin(performance.now() / 200) * 3, sty - 29); ctx.lineTo(stx0 + 718, sty - 24); ctx.closePath(); ctx.fill();
+    }
+
+    // carriers
+    var cl0 = Math.floor((camX - 600 - RW_SP / 2) / RW_SP), cl1 = Math.ceil((camX + W + 600 - RW_SP / 2) / RW_SP);
+    for (var cl = cl0; cl <= cl1; cl++) {
+      var ccx = cl * RW_SP + RW_SP / 2; if (lakeKind(ccx) !== 'water') continue;
+      var cdx = sxOf(ccx - 400), cdy = syOf(36), cwy = syOf(0);
+      if (cdx > W + 10 || cdx + 800 < -10) continue;
+      var bob = Math.sin(performance.now() / 900 + cl) * 0.8;
+      ctx.fillStyle = mixRaw('#59647a', '#141a2c', pal.night); ctx.beginPath();
+      ctx.moveTo(cdx - 16, cdy + 2); ctx.lineTo(cdx + 816, cdy + 2); ctx.lineTo(cdx + 780, cwy + 14 + bob); ctx.lineTo(cdx + 20, cwy + 14 + bob); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = mixRaw('#2e3545', '#0b0f1c', pal.night); ctx.fillRect(cdx - 4, cdy - 1, 808, 5);
+      ctx.fillStyle = 'rgba(255,255,255,0.75)';
+      for (var dl = 40; dl < 760; dl += 70) ctx.fillRect(cdx + dl, cdy, 36, 1.6);
+      ctx.fillStyle = 'rgba(255,200,80,0.9)'; for (var wr = 0; wr < 3; wr++) ctx.fillRect(cdx + 560 + wr * 36, cdy - 1.5, 2, 3);
+      ctx.fillStyle = mixRaw('#7d8aa3', '#1b2236', pal.night); ctx.fillRect(cdx + 640, cdy - 36, 56, 37); ctx.fillRect(cdx + 652, cdy - 50, 22, 14);
+      ctx.fillStyle = '#69738a'; ctx.fillRect(cdx + 668, cdy - 72, 2, 22); ctx.fillRect(cdx + 658, cdy - 64, 20, 2);
+      if (Math.floor(performance.now() / 700) % 2) { ctx.fillStyle = '#ff4d3d'; ctx.beginPath(); ctx.arc(cdx + 669, cdy - 73, 2.2, 0, 7); ctx.fill(); }
+      ctx.fillStyle = pal.night > 0.3 ? '#ffe9a0' : '#c9c2a0'; for (var cn = 0; cn <= 800; cn += 80) ctx.fillRect(cdx + cn - 1.5, cdy - 3, 3, 2.5);
+    }
+
     // trees
     var step = 64, first = Math.floor(camX / step);
     for (var ti = first; ti < first + Math.ceil(W / step) + 2; ti++) {
       var hh = Math.abs(Math.sin(ti * 12.9898) * 43758.5453) % 1;
       if (hh < 0.3) continue;
       var twx = ti * step + hh * 30;
-      if (gH(twx) < 2 || felled(twx)) continue;
-      var tx = sxOf(twx), ty = syOf(gH(twx)), th = 16 + hh * 26;
-      ctx.fillStyle = pal.gr;
-      ctx.beginPath(); ctx.moveTo(tx - 7, ty + 2); ctx.lineTo(tx, ty - th); ctx.lineTo(tx + 7, ty + 2); ctx.closePath(); ctx.fill();
+      if (gH(twx) < 2 || felled(twx) || deckAt(twx) || Math.abs(twx - stripC(twx)) < 400) continue;
+      var tx = sxOf(twx), ty = syOf(gH(twx)), th = 16 + hh * 26, tk = BIO[domBiome(twx)].tree;
+      if (tk === 'none' || ((tk === 'cactus' || tk === 'dead') && hh < 0.62)) continue;
+      plantTree(tk, tx, ty, th, pal, false);
     }
 
     // forests
@@ -1342,10 +1654,7 @@ button.danger { border-color: var(--danger) !important; color: var(--danger) !im
       if (!forestAt(fx) || felled(fx)) continue;
       var fh = Math.abs(Math.sin(fi * 5.17) * 4375.5) % 1, ft = 30 + fh * 26;
       var fsx = sxOf(fx), fsy = syOf(gH(fx));
-      ctx.fillStyle = mixRaw(pal.gr, '#000000', 0.3);
-      ctx.fillRect(fsx - 1.5, fsy - 4, 3, 6);
-      ctx.beginPath(); ctx.moveTo(fsx - 11, fsy - 4); ctx.lineTo(fsx, fsy - ft * 0.7); ctx.lineTo(fsx + 11, fsy - 4); ctx.closePath(); ctx.fill();
-      ctx.beginPath(); ctx.moveTo(fsx - 8, fsy - ft * 0.4); ctx.lineTo(fsx, fsy - ft); ctx.lineTo(fsx + 8, fsy - ft * 0.4); ctx.closePath(); ctx.fill();
+      plantTree(BIO[domBiome(fx)].tree, fsx, fsy, ft, pal, true);
     }
 
     // runways
@@ -1359,6 +1668,15 @@ button.danger { border-color: var(--danger) !important; color: var(--danger) !im
       for (var l = 0; l <= RW_HALF * 2; l += 150) {
         ctx.fillStyle = pal.night > 0.4 ? '#ffe9a0' : '#c9c2a0';
         ctx.fillRect(rx + l - 2, ry - 5, 4, 3);
+      }
+      // windsock
+      var sx0 = sxOf(cx - RW_HALF - 70), wsp = Math.min(1, Math.abs(st.wind || 0) / 20), wdir = (st.wind || 0) >= 0 ? 1 : -1;
+      ctx.fillStyle = '#69738a'; ctx.fillRect(sx0 - 1.5, ry - 48, 3, 50);
+      for (var sg2 = 0; sg2 < 3; sg2++) {
+        var sl = 10 - sg2 * 2, sdx = wdir * (sg2 + 1) * 9 * (0.35 + wsp * 0.65), sdy = (1 - wsp) * (sg2 + 1) * 5;
+        ctx.fillStyle = sg2 % 2 ? '#ffffff' : '#ff7a3d';
+        ctx.beginPath(); ctx.moveTo(sx0 + wdir * sg2 * 9 * (0.35 + wsp * 0.65), ry - 46 + (1 - wsp) * sg2 * 5);
+        ctx.lineTo(sx0 + sdx, ry - 46 + sdy); ctx.lineTo(sx0 + sdx, ry - 46 + sdy + sl * 0.7); ctx.lineTo(sx0 + wdir * sg2 * 9 * (0.35 + wsp * 0.65), ry - 46 + (1 - wsp) * sg2 * 5 + sl); ctx.closePath(); ctx.fill();
       }
       // beacon mast
       var mx = sxOf(cx + RW_HALF + 60);
@@ -1397,10 +1715,31 @@ button.danger { border-color: var(--danger) !important; color: var(--danger) !im
       });
     }
 
+    if (!st.lab) drawTraffic(pal);
+    if (st.wx && st.wx.type !== 'clear' && !st.lab) {
+      var wxk = st.wx.type, fcx = sxOf(st.x), fcy = syOf(st.h);
+      if (wxk === 'fog') {
+        var fc = hex(mixRaw('#a9b3c1', '#1d2640', pal.night)).join(',');
+        var fg = ctx.createRadialGradient(fcx, fcy, 80, fcx, fcy, 330);
+        fg.addColorStop(0, 'rgba(' + fc + ',0.3)'); fg.addColorStop(1, 'rgba(' + fc + ',0.96)');
+        ctx.fillStyle = fg; ctx.fillRect(0, 0, W, H);
+      } else if (wxk === 'storm') {
+        var sbk = domBiome(st.x), snowy = sbk === 2, dusty = sbk === 1;
+        ctx.fillStyle = dusty ? 'rgba(190,140,70,0.38)' : 'rgba(12,18,34,0.38)'; ctx.fillRect(0, 0, W, H);
+        ctx.strokeStyle = snowy ? 'rgba(255,255,255,0.85)' : dusty ? 'rgba(230,190,120,0.6)' : 'rgba(190,215,240,0.45)'; ctx.lineWidth = snowy ? 2.4 : 1.2; ctx.beginPath();
+        var rt = performance.now() / 1000, slant = (st.wind || 0) * -0.6;
+        for (var rd2 = 0; rd2 < 70; rd2++) {
+          var rxx = ((rd2 * 97.3 + rt * (slant * 3)) % (W + 80) + W + 80) % (W + 80) - 40, ryy = ((rd2 * 53.7 + rt * 520) % (H + 40));
+          ctx.moveTo(rxx, ryy); ctx.lineTo(rxx + slant * (snowy ? 0.05 : 0.25), ryy + (snowy ? 3 : 14));
+        }
+        ctx.stroke();
+      }
+    }
+
     if (live()) {
       drawParts();
       var px = sxOf(st.x), py = syOf(st.h);
-      drawPlane(ctx, px, py, st.th, mode === 'ready' ? performance.now() / 16 : st.prop, (st.h - gH(st.x)) < 90 && st.dmg.g < 100, plane(st.plid), mode === 'ready' ? 0.35 : st.thr);
+      drawPlane(ctx, px, py, st.th, mode === 'ready' ? performance.now() / 16 : st.prop, (st.h - gH(st.x)) < 90 && st.dmg.g < 100 && !(st.em && st.em.type === 'gear'), plane(st.plid), mode === 'ready' ? 0.35 : st.thr);
     } else {
       var burn = clamp(st.crashT / 4, 0, 1) * (st.fireOn ? 0.75 : 0.15);
       if (st.fireOn && st.crashT < 26 && debris.length) {
@@ -1411,7 +1750,7 @@ button.danger { border-color: var(--danger) !important; color: var(--danger) !im
         ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(gx0, gy0, gl, 0, 7); ctx.fill();
         ctx.globalCompositeOperation = 'source-over';
       }
-      debris.forEach(function (d) { drawPiece(d, burn); });
+      debris.forEach(function (d) { if (d.fade !== undefined) { if (d.fade <= 0.02) return; ctx.globalAlpha = d.fade; } drawPiece(d, burn); ctx.globalAlpha = 1; });
       drawParts();
     }
     ctx.restore();
@@ -1466,11 +1805,13 @@ button.danger { border-color: var(--danger) !important; color: var(--danger) !im
   var hc = {};
   function setText(id, v) { if (hc[id] !== v) { hc[id] = v; $(id).textContent = v; } }
   function updateHud() {
-    var v = Math.sqrt(st.vx * st.vx + st.vy * st.vy);
+    var rvh = Math.max(0, st.vx - (st.wind || 0)), v = Math.sqrt(rvh * rvh + st.vy * st.vy);
     setText('hScore', Math.floor(st.score).toLocaleString());
     setText('hCash', '$' + Math.floor(st.cash));
     var canPark = mode === 'play' && st.grounded && st.vx < 30;
     if (hc.park !== canPark) { hc.park = canPark; $('btnPark').disabled = !canPark; }
+    var wxn = st.wx ? st.wx.name : 'Clear';
+    if (hc.wx !== wxn) { hc.wx = wxn; $('hWx').textContent = wxn; }
     var dm = st.dmg, dkey = dm.e + '|' + dm.w + '|' + dm.g;
     if (hc.dmg !== dkey) {
       hc.dmg = dkey;
@@ -1598,7 +1939,7 @@ button.danger { border-color: var(--danger) !important; color: var(--danger) !im
     humUpdate();
     render();
     drawMap();
-    updateHud();
+    updateHud(); misHud(); drawInst();
     requestAnimationFrame(frame);
   }
 
@@ -1632,6 +1973,12 @@ button.danger { border-color: var(--danger) !important; color: var(--danger) !im
     b.addEventListener('touchend', off); b.addEventListener('touchcancel', off);
     b.addEventListener('contextmenu', function (e) { e.preventDefault(); });
   }
+  function tset(e) { if (SET.touch === 'on' && mode === 'play') { touchY = e.clientY; e.preventDefault(); } }
+  function tclr() { touchY = null; }
+  cv.style.touchAction = 'none';
+  cv.addEventListener('pointerdown', function (e) { try { cv.setPointerCapture(e.pointerId); } catch (x) {} tset(e); });
+  cv.addEventListener('pointermove', function (e) { if (touchY !== null) tset(e); });
+  cv.addEventListener('pointerup', tclr); cv.addEventListener('pointercancel', tclr);
   hold('bUp', function (v) { keys.up = v; });
   hold('bDown', function (v) { keys.down = v; });
   hold('bBrake', function (v) { keys.brake = v; });
@@ -1652,6 +1999,7 @@ button.danger { border-color: var(--danger) !important; color: var(--danger) !im
   /* ---------- hangar ---------- */
   var setFrom = 'ovStart';
   function applySettings() {
+    applyCk();
     $('stage').classList.toggle('lefty', SET.hand === 'left');
     $('lblSpd').textContent = SET.units === 'kt' ? 'Speed kt' : 'Speed km/h';
     $('lblAlt').textContent = SET.units === 'kt' ? 'Height ft' : 'Height m';
@@ -1704,7 +2052,7 @@ button.danger { border-color: var(--danger) !important; color: var(--danger) !im
   });
   var shopFrom = 'ovStart';
   function pips(n) { var o = ''; for (var i = 0; i < 5; i++) o += '<i class="' + (i < n ? 'f' : '') + '"></i>'; return o; }
-  function refreshMenu() { var dd = save.dmg[save.sel]; $('menuPlane').textContent = 'Plane: ' + plane(save.sel).name + (dd && dmgTotal(dd) ? ' (damaged)' : '') + '   Wallet: $' + save.money.toLocaleString(); }
+  function refreshMenu() { refreshMisLine(); var dd = save.dmg[save.sel]; $('menuPlane').textContent = 'Plane: ' + plane(save.sel).name + (dd && dmgTotal(dd) ? ' (damaged)' : '') + '   Wallet: $' + save.money.toLocaleString(); }
   function buildShop() {
     $('shopMoney').textContent = '$' + save.money.toLocaleString();
     var host = $('shopList');
@@ -1721,7 +2069,8 @@ button.danger { border-color: var(--danger) !important; color: var(--danger) !im
       var label = sel ? 'Selected' : owned ? 'Select' : 'Buy $' + p.price.toLocaleString();
       var off = sel || (!owned && save.money < p.price);
       var dm = save.dmg[p.id], dtot = dm ? dmgTotal(dm) : 0, rcost = repairCost(p.id);
-      var cond = dtot ? '<p class="cond">Damaged: engine ' + dm.e + '%, wings ' + dm.w + '%, gear ' + dm.g + '%</p><button class="buy repair" type="button" data-rep="' + p.id + '"' + (save.money < rcost ? ' disabled' : '') + '>Repair $' + rcost.toLocaleString() + '</button>' : '';
+      var ftag = p.float ? '<p class="cond" style="color:#6fc3ff">Floatplane: can land on lakes</p>' : '';
+      var cond = ftag + (dtot ? '<p class="cond">Damaged: engine ' + dm.e + '%, wings ' + dm.w + '%, gear ' + dm.g + '%</p><button class="buy repair" type="button" data-rep="' + p.id + '"' + (save.money < rcost ? ' disabled' : '') + '>Repair $' + rcost.toLocaleString() + '</button>' : '');
       info.innerHTML = '<h3>' + p.name + '</h3><p>' + p.desc + '</p><dl class="rate">' +
         '<dt>Power</dt><dd>' + pips(p.stars.pw) + '</dd><dt>Takeoff</dt><dd>' + pips(p.stars.lf) + '</dd>' +
         '<dt>Range</dt><dd>' + pips(p.stars.rg) + '</dd><dt>Tough</dt><dd>' + pips(p.stars.tg) + '</dd></dl>' + cond +
@@ -1759,6 +2108,229 @@ button.danger { border-color: var(--danger) !important; color: var(--danger) !im
     if (mode !== 'play') { reset(); mode = 'ready'; }
     buildShop(); refreshMenu();
   });
+  /* ---------- air traffic ---------- */
+  var TRP = ['falcon', 'wildcat', 'hauler', 'hawk', 'stratos'];
+  function spawnTraffic() {
+    var r = rnd(), kind = r < 0.55 ? 'plane' : r < 0.75 ? 'heli' : 'birds', onc = rnd() < 0.65;
+    var dist = clamp(Math.max(st.vx, 80) * 9, 2200, 7000), x = st.x + dist;
+    var h = Math.max(gH(x) + 100, st.h + (rnd() - 0.5) * 300);
+    var t = { k: kind, x: x, h: h, base: h, ph: rnd() * 6, pl: plane(TRP[Math.floor(rnd() * TRP.length)]), n: 5 + Math.floor(rnd() * 4), birds: [] };
+    t.vx = kind === 'plane' ? (onc ? -(140 + rnd() * 80) : 70 + rnd() * 30) : kind === 'heli' ? (onc ? -(60 + rnd() * 30) : 35) : -(30 + rnd() * 20);
+    if (kind === 'birds') for (var i = 0; i < t.n; i++) t.birds.push({ ox: (rnd() - 0.5) * 70, oy: (rnd() - 0.5) * 34, f: rnd() * 6 });
+    st.traf.push(t);
+  }
+  function updateTraffic(dt) {
+    if (SET.traf !== 'off' && !st.grounded && st.airT > 6 && st.traf.length < 3) {
+      st.trT -= dt;
+      if (st.trT <= 0) { spawnTraffic(); st.trT = SET.traf === 'busy' ? 8 + rnd() * 6 : 18 + rnd() * 12; }
+    }
+    for (var i = st.traf.length - 1; i >= 0; i--) {
+      var t = st.traf[i];
+      t.x += t.vx * dt; t.ph += dt;
+      var tg = Math.max(t.base + Math.sin(t.ph * 0.6) * 14, gH(t.x) + 80);
+      t.h += (tg - t.h) * Math.min(1, 2 * dt);
+      var dx = t.x - st.x, dh = t.h - st.h, rel = st.vx - t.vx;
+      if (t.x < st.x - 3500 || t.x > st.x + 10000) { st.traf.splice(i, 1); continue; }
+      if (!st.grounded) {
+        if (t.k === 'birds') {
+          for (var b = 0; b < t.birds.length; b++) {
+            if (Math.abs(dx + t.birds[b].ox) < 34 && Math.abs(dh + t.birds[b].oy) < 12) {
+              toast('Bird strike!'); st.traf.splice(i, 1); if (!st.em) startEm('bird'); break;
+            }
+          }
+          continue;
+        }
+        var hw = t.k === 'plane' ? 58 : 50, hh = t.k === 'plane' ? 14 : 16;
+        if (Math.abs(dx) < hw && Math.abs(dh) < hh) {
+          var nm = t.k === 'plane' ? t.pl.name : 'helicopter';
+          st.hit = nm;
+          for (var q = 0; q < 24; q++) emit({ x: t.x, h: t.h, vx: rand(-160, 160), vy: rand(-80, 200), life: rand(0.5, 1.2), max: 1.2, r: rand(2, 5), c: q % 2 ? '#ff8a4d' : '#ffd166', g: 300 });
+          st.traf.splice(i, 1);
+          crash('Mid-air collision with a ' + nm + '.'); return;
+        }
+        if (dx > 0 && dx < 2200 && rel > 20 && Math.abs(dh) < 170) say('Traffic ahead at your altitude! Change height!', 3, 'trf', 5);
+        else if (dx > 0 && dx < 3000 && rel > 20 && Math.abs(dh) < 300) say('Traffic ahead, ' + (dh > 0 ? 'above you.' : 'below you.'), 1, 'trf2', 14);
+        else if (dx < 0 && dx > -1500 && rel < -20 && Math.abs(dh) < 170) say('Traffic closing from behind!', 3, 'trf3', 8);
+      }
+    }
+  }
+  function drawTraffic(pal) {
+    st.traf.forEach(function (t) {
+      var sx = sxOf(t.x), sy = syOf(t.h), tm = performance.now();
+      if (sx > -80 && sx < W + 80) {
+        if (t.k === 'plane') {
+          ctx.save(); ctx.translate(sx, sy); if (t.vx < 0) ctx.scale(-1, 1);
+          try { drawPlane(ctx, 0, 0, 0, tm / 16, false, t.pl, 0.7); } catch (e) {}
+          ctx.restore();
+          if (pal.night > 0.2 && Math.floor(tm / 500) % 2) { ctx.fillStyle = '#ff4d3d'; ctx.beginPath(); ctx.arc(sx, sy - 6, 2, 0, 7); ctx.fill(); }
+        } else if (t.k === 'heli') {
+          var dir = t.vx < 0 ? -1 : 1;
+          ctx.save(); ctx.translate(sx, sy); ctx.scale(dir, 1);
+          ctx.fillStyle = '#e8741f'; ctx.beginPath(); ctx.ellipse(0, 0, 18, 8, 0, 0, 7); ctx.fill();
+          ctx.fillStyle = '#9fd8ff'; ctx.beginPath(); ctx.ellipse(9, -2, 7, 5, 0, 0, 7); ctx.fill();
+          ctx.fillStyle = '#c85f14'; ctx.fillRect(-36, -3, 22, 4);
+          ctx.fillRect(-38, -10, 3, 12);
+          ctx.strokeStyle = '#2b3040'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(0, -8); ctx.lineTo(0, -12); ctx.stroke();
+          var rw = 34 * Math.abs(Math.sin(tm / 40)); ctx.beginPath(); ctx.moveTo(-rw, -12); ctx.lineTo(rw, -12); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(-10, 12); ctx.lineTo(12, 12); ctx.moveTo(-6, 8); ctx.lineTo(-6, 12); ctx.moveTo(8, 8); ctx.lineTo(8, 12); ctx.stroke();
+          ctx.restore();
+          if (pal.night > 0.2 && Math.floor(tm / 500) % 2) { ctx.fillStyle = '#ff4d3d'; ctx.beginPath(); ctx.arc(sx, sy - 12, 2, 0, 7); ctx.fill(); }
+        } else {
+          ctx.strokeStyle = mixRaw('#1d2433', '#0b1020', pal.night); ctx.lineWidth = 1.8; ctx.lineCap = 'round';
+          t.birds.forEach(function (b) {
+            var fl = Math.sin(tm / 90 + b.f) * 4, bx = sx - b.ox, by = sy - b.oy;
+            ctx.beginPath(); ctx.moveTo(bx - 6, by - 3 + fl); ctx.lineTo(bx, by); ctx.lineTo(bx + 6, by - 3 + fl); ctx.stroke();
+          });
+        }
+      }
+      // off-screen arrows for close traffic at a similar height
+      var dx = t.x - st.x, dh = t.h - st.h, rel = st.vx - t.vx;
+      if ((sx > W - 6 || sx < 6) && Math.abs(dh) < 280 && Math.abs(dx) < 3500 && ((dx > 0 && rel > 20) || (dx < 0 && rel < -20))) {
+        if (Math.floor(tm / 250) % 2) {
+          var ax2 = sx > W ? W - 16 : 16, ay2 = clamp(sy, 90, H - 120), dd = sx > W ? 1 : -1;
+          ctx.fillStyle = '#ff4d3d'; ctx.beginPath(); ctx.moveTo(ax2 + dd * 9, ay2); ctx.lineTo(ax2 - dd * 7, ay2 - 9); ctx.lineTo(ax2 - dd * 7, ay2 + 9); ctx.closePath(); ctx.fill();
+          ctx.font = '700 9px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('TRAFFIC', ax2 - dd * 8, ay2 - 13);
+        }
+      }
+    });
+  }
+
+  /* ---------- contracts and daily challenge ---------- */
+  function genMissions(rf) {
+    var n = 6 + Math.floor(rf() * 5), k = 1 + Math.floor(rf() * 2);
+    var dist = k * RW_SP - START_X;
+    return [
+      { id: 'rings', title: 'Ring runner', n: n, time: n * 10 + 45, pay: n * 90, desc: 'Fly through ' + n + ' rings within ' + (n * 10 + 45) + ' s.' },
+      { id: 'deliver', title: 'Cargo to RWY ' + (k + 1), k: k, time: Math.round(dist / 55 + 60), pay: 700 + k * 500, desc: 'Land and stop on runway ' + (k + 1) + ' within ' + Math.round(dist / 55 + 60) + ' s. Watch your fuel.' },
+      { id: 'smooth', title: 'Butter landing', pay: 700, desc: 'Touch down gently on a runway and stop. Rough touchdowns do not count.' },
+      { id: 'forest', title: 'Bush pilot', pay: 900, desc: 'Land in a forest and come to a stop in one piece.' },
+      { id: 'water', title: 'Splashdown', pay: 1100, desc: 'Land on the lake between runways 1 and 2. Needs a floatplane (Wildcat or Skyhauler).' },
+      { id: 'carrier', title: 'Carrier landing', pay: 1000, desc: 'Land on a carrier deck and stop. The deck is short and the wires catch you. Carriers sit in lakes with open water.' },
+      { id: 'strip', title: 'Mountain strip', pay: 1300, desc: 'Land and stop on the short dirt strip on a mountain plateau. It is high and about half a runway long.' },
+      { id: 'survive', title: 'Cool head', pay: 800, desc: 'Resolve 2 emergencies in one flight. The practice button counts.' }
+    ];
+  }
+  var MISL = genMissions(Math.random);
+  function daySeed() { var d = new Date(); return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate(); }
+  function dailyMission() { var l = genMissions(rnd); return l[Math.floor(rnd() * l.length)]; }
+  function dailyInfo() { var old = rnd; seedRnd(daySeed()); var m = dailyMission(), w = pickWx(true); rnd = old; return { mis: m, wx: w }; }
+  var DAILY = { seed: 0, best: 0, done: false };
+  try { var dr = JSON.parse(localStorage.getItem('cloudline-daily') || 'null'); if (dr && dr.seed === daySeed()) DAILY = dr; } catch (e) {}
+  if (DAILY.seed !== daySeed()) DAILY = { seed: daySeed(), best: 0, done: false };
+  function persistDaily() { try { localStorage.setItem('cloudline-daily', JSON.stringify(DAILY)); } catch (e) {} }
+  function misProg(m) {
+    if (m.state === 'done') return 'Complete';
+    if (m.state === 'fail') return 'Failed';
+    var left = m.time ? Math.max(0, Math.round(m.time - st.t)) + ' s' : '';
+    if (m.id === 'rings') return st.rings + '/' + m.n + '  ' + left;
+    if (m.id === 'deliver') return left;
+    if (m.id === 'survive') return st.emDone + '/2';
+    return 'In progress';
+  }
+  function misWin(m) {
+    m.state = 'done';
+    var pay = Math.round(m.pay * (st.daily ? 1.5 : 1));
+    st.cash += pay; st.score += pay; st.misPay = pay;
+    save.misDone = (save.misDone || 0) + 1; persist();
+    toast('Contract complete  +$' + pay);
+    say('Contract complete. Well flown, captain.', 2, 'mis', 0);
+    if (st.daily) { DAILY.done = true; persistDaily(); }
+    if (!st.daily && curMis && curMis.id === m.id) { MISL = genMissions(Math.random); curMis = null; }
+  }
+  function misUpdate() {
+    var m = st.mis; if (!m || m.state) return;
+    var onRw = Math.abs(rwOff(st.x)) < RW_HALF, stopped = st.grounded && st.vx < 20;
+    if (m.id === 'rings' && st.rings >= m.n) return misWin(m);
+    if (m.id === 'deliver' && stopped && onRw && Math.round(st.x / RW_SP) === m.k) return misWin(m);
+    if (m.id === 'smooth' && stopped && onRw && st.td && st.td.k !== 'w' && st.td.sink < 45) return misWin(m);
+    if (m.id === 'forest' && stopped && !onRw && !waterAt(st.x) && forestAt(st.x)) return misWin(m);
+    if (m.id === 'water' && stopped && waterAt(st.x) && st.td && st.td.k === 'w') return misWin(m);
+    if (m.id === 'carrier' && stopped && deckAt(st.x)) return misWin(m);
+    if (m.id === 'strip' && stopped && onStrip(st.x)) return misWin(m);
+    if (m.id === 'survive' && st.emDone >= 2) return misWin(m);
+    if (m.time && st.t > m.time) { m.state = 'fail'; toast('Contract failed: out of time'); say('We ran out of time on the contract.', 2, 'mis', 0); }
+  }
+  function misHud() {
+    var b = $('misBar'), m = (st && mode === 'play') ? st.mis : null;
+    if (!m) { if (!b.hidden) b.hidden = true; return; }
+    var t = (st.daily ? 'DAILY: ' : '') + m.title + '  ' + misProg(m);
+    if (hc.mis !== t) { hc.mis = t; b.textContent = t; b.className = 'mis' + (m.state ? ' ' + m.state : ''); }
+    if (b.hidden) b.hidden = false;
+  }
+  function refreshMisLine() {
+    var el = $('menuMis');
+    if (curMis) { el.hidden = false; el.textContent = 'Contract: ' + curMis.title + '  +$' + curMis.pay; } else el.hidden = true;
+  }
+  function buildMis() {
+    $('misCount').textContent = 'Done: ' + (save.misDone || 0);
+    var di = dailyInfo(), dc = $('dailyCard');
+    dc.innerHTML = '';
+    var h = document.createElement('h3'); h.textContent = 'Daily challenge'; var hs = document.createElement('span'); hs.textContent = '+50% pay'; h.appendChild(hs); dc.appendChild(h);
+    var d1 = document.createElement('p'); d1.textContent = 'Same for everyone today: ' + di.mis.title + ', weather ' + di.wx.name.toLowerCase() + ', fixed emergencies. Beat your score.'; dc.appendChild(d1);
+    var d2 = document.createElement('p'); d2.textContent = 'Today\u2019s best score: ' + DAILY.best.toLocaleString() + (DAILY.done ? '  (contract done)' : ''); dc.appendChild(d2);
+    var db = document.createElement('button'); db.className = 'go small'; db.type = 'button'; db.textContent = 'Fly daily challenge'; db.setAttribute('data-daily', '1'); dc.appendChild(db);
+    var host = $('misList'); host.innerHTML = '';
+    MISL.forEach(function (m, i) {
+      var c = document.createElement('div'); c.className = 'mcard' + (curMis && curMis.id === m.id ? ' sel' : '');
+      var h2 = document.createElement('h3'); h2.textContent = m.title; var sp = document.createElement('span'); sp.textContent = '$' + m.pay; h2.appendChild(sp); c.appendChild(h2);
+      var p2 = document.createElement('p'); p2.textContent = m.desc; c.appendChild(p2);
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'go alt small'; b.setAttribute('data-m', i);
+      b.textContent = curMis && curMis.id === m.id ? 'Selected. Tap to clear' : 'Take this contract'; c.appendChild(b);
+      host.appendChild(c);
+    });
+  }
+  $('btnMis').addEventListener('click', function () { buildMis(); $('ovStart').hidden = true; $('ovMis').hidden = false; });
+  $('btnDaily').addEventListener('click', function () { buildMis(); $('ovStart').hidden = true; $('ovMis').hidden = false; });
+  $('btnMisBack').addEventListener('click', function () { $('ovMis').hidden = true; $('ovStart').hidden = false; refreshMisLine(); });
+  $('ovMis').addEventListener('click', function (e) {
+    var b = e.target.closest ? e.target.closest('button') : null; if (!b) return;
+    if (b.getAttribute('data-daily')) { $('ovMis').hidden = true; start(true); return; }
+    var i = b.getAttribute('data-m'); if (i === null) return;
+    var m = MISL[+i]; curMis = (curMis && curMis.id === m.id) ? null : m; buildMis();
+  });
+
+  /* ---------- instrument panel ---------- */
+  var ictx = $('inst').getContext('2d');
+  function applyCk() {
+    var on = SET.ck === 'on';
+    $('inst').hidden = !on; $('btnCk').classList.toggle('on', on); $('stage').classList.toggle('ck', on);
+  }
+  function dial(c, cx, cy, r, a0, a1, v, label, txt) {
+    c.lineWidth = 3; c.strokeStyle = 'rgba(255,255,255,0.25)'; c.beginPath(); c.arc(cx, cy, r - 4, a0, a1); c.stroke();
+    for (var i = 0; i <= 10; i++) { var a = a0 + (a1 - a0) * i / 10; c.beginPath(); c.moveTo(cx + Math.cos(a) * (r - 4), cy + Math.sin(a) * (r - 4)); c.lineTo(cx + Math.cos(a) * (r - (i % 5 ? 8 : 11)), cy + Math.sin(a) * (r - (i % 5 ? 8 : 11))); c.lineWidth = 2; c.stroke(); }
+    var na = a0 + (a1 - a0) * clamp(v, 0, 1);
+    c.strokeStyle = '#ffb02e'; c.lineWidth = 3; c.beginPath(); c.moveTo(cx, cy); c.lineTo(cx + Math.cos(na) * (r - 9), cy + Math.sin(na) * (r - 9)); c.stroke();
+    c.fillStyle = '#fff'; c.textAlign = 'center'; c.font = '700 13px sans-serif'; c.fillText(txt, cx, cy + 20);
+    c.fillStyle = '#9fb0cf'; c.font = '700 9px sans-serif'; c.fillText(label, cx, cy - 10);
+  }
+  function drawInst() {
+    if (SET.ck !== 'on' || !st) return;
+    var c = ictx, pl = plane(st.plid);
+    c.setTransform(2, 0, 0, 2, 0, 0); c.clearRect(0, 0, 216, 84);
+    var rvx = Math.max(0, st.vx - (st.wind || 0)), kt = Math.sqrt(rvx * rvx + st.vy * st.vy) * 0.35;
+    var agl = Math.max(0, st.h - WHEEL - gH(st.x)) * 3, y = 42;
+    // airspeed
+    var smax = pl.jet ? 400 : 200;
+    dial(c, 38, y, 34, Math.PI * 0.75, Math.PI * 2.25, kt / smax, SET.units === 'kt' ? 'KT' : 'KM/H', String(SET.units === 'kt' ? Math.round(kt) : Math.round(kt * 1.852)));
+    // horizon
+    c.save(); c.beginPath(); c.arc(108, y, 32, 0, 7); c.clip();
+    var off = clamp(st.th, -1.2, 1.2) * 34;
+    c.fillStyle = '#3d8fd1'; c.fillRect(70, y - 40, 76, 80);
+    c.fillStyle = '#7a5a36'; c.fillRect(70, y + off, 76, 80);
+    c.strokeStyle = '#fff'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(70, y + off); c.lineTo(146, y + off); c.stroke();
+    c.restore();
+    c.strokeStyle = '#ffb02e'; c.lineWidth = 2.5; c.beginPath(); c.moveTo(92, y); c.lineTo(103, y); c.moveTo(113, y); c.lineTo(124, y); c.stroke();
+    c.beginPath(); c.arc(108, y, 2.5, 0, 7); c.fillStyle = '#ffb02e'; c.fill();
+    c.strokeStyle = 'rgba(255,255,255,0.4)'; c.lineWidth = 2; c.beginPath(); c.arc(108, y, 33, 0, 7); c.stroke();
+    c.fillStyle = '#fff'; c.font = '700 9px sans-serif'; c.textAlign = 'center'; c.fillText(Math.round(st.th * 57.3) + '\u00b0', 108, y + 28);
+    // altimeter
+    dial(c, 178, y, 34, -Math.PI * 0.5, Math.PI * 1.5, (agl % 1000) / 1000, SET.units === 'kt' ? 'FT' : 'M', String(SET.units === 'kt' ? Math.round(agl / 10) * 10 : Math.round(agl * 0.3048 / 5) * 5));
+    var vs = st.vy * 180 / 100; c.fillStyle = vs < -8 ? '#ff7a6d' : '#6fe39a'; c.font = '700 9px sans-serif';
+    c.fillText((vs >= 0 ? '+' : '') + Math.round(vs) + ' vs', 178, y + 30);
+  }
+  $('btnCk').addEventListener('click', function () { SET.ck = SET.ck === 'on' ? 'off' : 'on'; persistSet(); applyCk(); if ($('ovSet').hidden === false) buildSettings(); });
+  applyCk();
+
   /* ---------- crash lab ---------- */
   var LAB = { plane: 'sparrow', kt: 120, ang: 25, fuel: 100, ter: 'runway' };
   function labTarget(ter) {
@@ -1772,7 +2344,7 @@ button.danger { border-color: var(--danger) !important; color: var(--danger) !im
   }
   function setupLab() {
     var sel = save.sel; save.sel = LAB.plane; reset(); save.sel = sel;
-    st.lab = true; st.emNext = Infinity; st.dmg = { e: 0, w: 0, g: 0 }; st.fuel = LAB.fuel; st.thr = 0.6;
+    st.lab = true; st.wx = CLEAR; st.wind = 0; st.emNext = Infinity; st.dmg = { e: 0, w: 0, g: 0 }; st.fuel = LAB.fuel; st.thr = 0.6;
     var ang = LAB.ang / 57.2958, v = LAB.kt / 0.35, d0 = clamp(v * 0.6, 170, 520), tx = labTarget(LAB.ter);
     st.x = tx - Math.cos(ang) * d0; st.h = gH(tx) + WHEEL + Math.sin(ang) * d0 + 2;
     st.vx = Math.cos(ang) * v; st.vy = -Math.sin(ang) * v; st.th = -ang; st.grounded = false;
@@ -1923,10 +2495,10 @@ button.danger { border-color: var(--danger) !important; color: var(--danger) !im
   $('btnPark').addEventListener('click', park);
   $('emBtn').addEventListener('click', emAction);
   $('btnSos').addEventListener('click', triggerEm);
-  window.__cloudline = { openReport: function () { openReport(); }, force: function (t) { if (st && mode === 'play') startEm(t); }, st: function () { return st; }, mode: function () { return mode; } };
+  window.__cloudline = { spawn: function () { spawnTraffic(); }, setWx: function (t, b, g) { st.wx = t === 'clear' ? CLEAR : { type: t, base: b || 0, gust: g || 0, name: t }; }, startDaily: function () { start(true); }, openReport: function () { openReport(); }, force: function (t) { if (st && mode === 'play') startEm(t); }, st: function () { return st; }, mode: function () { return mode; } };
 
-  $('btnStart').addEventListener('click', start);
-  $('btnAgain').addEventListener('click', start);
+  $('btnStart').addEventListener('click', function () { start(false); });
+  $('btnAgain').addEventListener('click', function () { start(lastDaily); });
 
   resize();
   sizeMap();
