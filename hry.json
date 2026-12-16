@@ -53,18 +53,19 @@
   },
   {
     "id": "penaltovy-souboj",
-    "nazev": "Penaltový souboj",
-    "popis": "Pět penalt střílíš ty, pak se postavíš do brány.",
+    "nazev": "Penalty Shootout",
+    "popis": "Penalty jako střelec i brankář, turnaj, souboj s bossem a obchod. V angličtině.",
     "stitky": [
       "Sportovní",
-      "Na mobil"
+      "Na mobil",
+      "Anglicky"
     ],
     "barva": "#D9F2E6",
     "pridano": "2026-12-13",
-    "jakHrat": "Nejdřív pětkrát střílíš na brankáře, kterého ovládá počítač. Potom se vystřídáte a chytáš ty. Pod hřištěm si nastavíš jméno, dres a obtížnost.",
+    "jakHrat": "Zamiř do brány a vystřel ve chvíli, kdy je ukazatel síly v zeleném poli – slabá střela se chytí, moc silná letí přes břevno. Jako brankář vybereš, kam skočíš. Hrát můžeš rychlý zápas, turnaj o tři kola, nebo denní výzvu. Za góly a zákroky dostáváš mince a za ně si v obchodě kupuješ dresy a doplňky. Pod hřištěm si nastavíš hráče a obtížnost.",
     "ovladani": [
-      "Klepni do brány, kam chceš vystřelit",
-      "Při chytání klepni, kam se brankář vrhne"
+      "Pohybem myši nebo prstu míříš",
+      "Kliknutím nebo puštěním prstu vystřelíš či skočíš"
     ]
   },
   {
