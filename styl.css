@@ -7,7 +7,7 @@
   --nadpis:'Fredoka',system-ui,sans-serif; --telo:'Nunito',system-ui,sans-serif;
 }
 *{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%}
+html{-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
 body{margin:0;background:var(--pozadi);color:var(--inkoust);font-family:var(--telo);font-size:16px;line-height:1.5}
 a{color:var(--inkoust)}a:hover{color:var(--modra)}
 button{font:inherit;color:inherit}
