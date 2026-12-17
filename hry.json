@@ -1,5 +1,23 @@
 [
   {
+    "id": "crumple-test-track",
+    "nazev": "Crumple Test Track",
+    "popis": "3D crash testy aut: vyber auto a místo, nabourej a podívej se, co vydržela figurína. V angličtině.",
+    "stitky": [
+      "Akční",
+      "Na mobil",
+      "Anglicky"
+    ],
+    "barva": "#FFE3D6",
+    "pridano": "2026-12-17",
+    "jakHrat": "Vyber vozidlo a místo – zkušební polygon, městský provoz, dálnici, útes, kaskadérský park nebo demoliční derby. Rozjeď se a nabourej. Karoserie se realisticky mačká a po nárazu uvidíš údaje o nárazu a zranění figuríny. Nabídka vpravo nahoře se dá schovat.",
+    "ovladani": [
+      "W A S D nebo šipky – jízda, mezerník – ruční brzda",
+      "L – vystřelit auto, R – znovu, T – zpomalený pohyb, C – kamera, tažením se rozhlížíš",
+      "Na mobilu tlačítka ◀ ▶ pro zatáčení a ▲ ▼ pro plyn a brzdu"
+    ]
+  },
+  {
     "id": "carovy-bezec",
     "nazev": "Čárový běžec",
     "popis": "Panáček z čar běží krajinou, přeskakuje překážky, propasti a nádrže s vodou.",
