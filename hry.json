@@ -1,5 +1,42 @@
 [
   {
+    "id": "aura-phonk",
+    "nazev": "Aura Phonk",
+    "popis": "Rytmická hra ve stylu Guitar Hero na phonkovou smyčku: trefuj noty ve čtyřech drahách a sbírej auru. V angličtině.",
+    "stitky": [
+      "Akční",
+      "Na mobil",
+      "Anglicky"
+    ],
+    "barva": "#F3DDF0",
+    "pridano": "2026-12-19",
+    "jakHrat": "Noty padají ve čtyřech drahách. Ve chvíli, kdy dorazí na čáru, zmáčkni správnou klávesu nebo ťukni na podložku. Za přesné zásahy za sebou roste combo a body aury, s nimi i záře kolem obrazovky a tvoje hodnost – od „NPC“ až po „Phonk deity“. Vyber si obtížnost (Ramp, Easy, Normal, Hard, Phonk); v tréninkovém režimu nemůžeš prohrát. Hra má zvuk, tak si zapni reproduktor nebo sluchátka. Když máš pocit, že zásahy registruje pozdě (třeba přes Bluetooth reproduktor), zvyš v menu posuvník Audio delay.",
+    "ovladani": [
+      "Klávesy D F J K nebo šipky ← ↓ ↑ →",
+      "Na mobilu ťukání na čtyři podložky dole",
+      "Esc nebo P – pauza"
+    ]
+  },
+  {
+    "id": "frostline-defense",
+    "nazev": "Frostline Defense",
+    "popis": "Věžová obrana na zasněžené mapě: stavěj věže u ledové cesty a ubraň se 20 vlnám nájezdníků. V angličtině.",
+    "stitky": [
+      "Logické",
+      "Na mobil",
+      "Anglicky"
+    ],
+    "barva": "#DCEBFA",
+    "pridano": "2026-12-19",
+    "jakHrat": "Nájezdníci jdou po ledové cestě k jižnímu okraji mapy. Vyber dole věž – Blaster (rychlé střely), Frost (zpomaluje) nebo Cannon (plošné poškození) – a ťukni na volné zasněžené pole vedle cesty. Pak spusť vlnu. Za poražené nepřátele dostáváš zlato, za každou vlnu bonus. Ťuknutím na věž ji vylepšíš (až na 3. úroveň) nebo prodáš. Vydrž všech 20 vln, desátá a dvacátá mají bosse.",
+    "ovladani": [
+      "Ťuknutí nebo klik – výběr věže a stavění",
+      "Tlačítko Start wave nebo mezerník – další vlna",
+      "Tlačítko 1x/2x – zrychlení hry",
+      "Na menším mobilu posuň hru dolů k věžím, nebo zapni celou obrazovku"
+    ]
+  },
+  {
     "id": "crumple-test-track",
     "nazev": "Crumple Test Track",
     "popis": "3D crash testy aut: vyber auto a místo, nabourej a podívej se, co vydržela figurína. V angličtině.",
