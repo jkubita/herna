@@ -1,5 +1,23 @@
 [
   {
+    "id": "night-proof",
+    "nazev": "Night Proof",
+    "popis": "Noční lov na bájné příšery: sleduj stopy v temném lese a vyfoť je. Nebo hraj za příšeru. V angličtině.",
+    "stitky": [
+      "Akční",
+      "Na mobil",
+      "Anglicky"
+    ],
+    "barva": "#DDE3D2",
+    "pridano": "2026-12-23",
+    "jakHrat": "Vyber si stranu. Jako lovec chodíš nočním lesem s baterkou, sleduješ stopy (otisky, drápance, sliz…) a fotíš příšery z lidových pověstí. Čím blíž a přesněji, tím lepší fotka. Snímky nahraješ v táboře a sbíráš body důkazu; v táboře si taky dobiješ baterku a koupíš lepší objektiv. Útočné příšery zaženeš světlem. Přežij pět nocí. Jako příšera si vybereš jednu z 24 bytostí se speciální schopností: útočné musí chytit všechny lovce, plaché se do svítání schovávají před fotoaparátem. Vyfocené příšery se ukládají do sbírky (Cryptid log).",
+    "ovladani": [
+      "Mobil: tažením na levé půlce se pohybuješ, na pravé míříš",
+      "Tlačítka SNAP (foto / schopnost), LIGHT (baterka), RUN (běh)",
+      "Počítač: W A S D, myš míří, mezerník – foto, F – světlo, Shift – běh"
+    ]
+  },
+  {
     "id": "aura-phonk",
     "nazev": "Aura Phonk",
     "popis": "Rytmická hra ve stylu Guitar Hero na phonkovou smyčku: trefuj noty ve čtyřech drahách a sbírej auru. V angličtině.",

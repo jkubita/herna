@@ -1,0 +1,270 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Night Proof</title>
+<meta name="claude:search" content="A top-down 2D cryptid photography horror game. As the hunter, follow clues, photograph folklore monsters and survive five nights. As any of 24 cryptids, use an ability to catch the hunters. Playable with touch or keyboard, with sound.">
+<style>
+:root{--bg:#070b12;--ink:#e6ecdf;--red:#ff4b3e;--amber:#ffb45c;--panel:rgba(12,18,28,.85);color-scheme:dark}
+html,body{height:100%;overflow:hidden}
+body{background:var(--bg);color:var(--ink);font:bold 14px "Courier New",ui-monospace,monospace;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+#game{position:relative;height:100%;overflow:hidden}
+canvas#c{display:block;width:100%;height:100%;touch-action:none}
+.hud{position:absolute;pointer-events:none;text-shadow:0 1px 3px #000}
+#stats{top:10px;left:16px;white-space:pre-line}
+#msg{top:94px;left:16px;right:16px;text-align:center;font-size:16px}
+button{font:bold 14px "Courier New",monospace;color:var(--ink);background:var(--panel);border:1px solid rgba(230,236,223,.4);border-radius:8px;min-height:48px;min-width:92px;touch-action:none}
+button:focus-visible{outline:3px solid var(--amber)}
+button.on{background:var(--amber);color:#1b1002}
+#pad{position:absolute;right:16px;bottom:16px;display:flex;flex-direction:column;gap:8px}
+#act{background:var(--red);color:#160503;min-height:64px}
+#top{position:absolute;top:10px;right:16px;display:flex;flex-direction:column;gap:6px}
+#top button{min-width:80px;min-height:36px}
+#camp{position:absolute;left:16px;bottom:16px;display:flex;flex-direction:column;gap:8px}
+#photo{position:absolute;right:16px;top:130px;width:150px;background:#ebe8dc;color:#1c1c1c;padding:6px;transform:rotate(3deg);pointer-events:none;text-align:center}
+#photo canvas{display:block;width:100%}
+.screen{position:absolute;inset:0;background:rgba(7,11,18,.96);overflow-y:auto;padding:24px 16px;box-sizing:border-box;text-align:center;touch-action:pan-y}
+.screen h1{margin:8px 0;font-size:clamp(36px,11vw,84px);letter-spacing:.08em}
+.screen p{margin:12px auto;max-width:36ch;font-weight:normal;line-height:1.5}
+.screen button{touch-action:manipulation}
+.big{display:block;width:240px;min-height:58px;margin:10px auto;font-size:17px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;max-width:640px;margin:14px auto}
+.card{border:1px solid rgba(230,236,223,.3);border-radius:8px;padding:6px;background:var(--panel)}
+.card canvas{width:80px;height:80px}
+.card small{display:block;font-weight:normal}
+</style>
+<div id="game">
+<canvas id="c"></canvas>
+<div class="hud" id="stats"></div>
+<div class="hud" id="msg" aria-live="polite"></div>
+<div id="top"><button id="menu">MENU</button><button id="sound">SOUND ON</button></div>
+<div id="camp"><button id="up">UPLOAD</button><button id="lens">LENS $80</button><button id="batt">BATTERY $60</button></div>
+<div id="pad"><button id="light">LIGHT</button><button id="run">RUN</button><button id="act">SNAP</button></div>
+<div id="photo" hidden><canvas id="pc" width="140" height="110"></canvas><div id="ptext"></div></div>
+<div id="title" class="screen">
+<h1>NIGHT PROOF</h1>
+<div style="color:var(--red)">● CRYPTID CAM</div>
+<p id="result">Choose your side.</p>
+<button id="hunter" class="big" style="background:var(--amber);color:#1b1002">Play as hunter</button>
+<button id="monster" class="big" style="background:var(--red);color:#160503">Play as monster</button>
+<button id="logbtn" class="big">Cryptid log</button>
+<p>Hunter: follow the clues, photograph the cryptid, upload at camp. Survive 5 nights.<br>Monster: attackers catch every hunter. Shy ones just avoid the camera until dawn.</p>
+<p>Phone: drag left side to move, right side to aim.<br>PC: WASD, mouse to aim, Space snap or ability, F light, Shift run.</p>
+</div>
+<div id="list" class="screen" hidden><button id="back" class="big">Back</button><p id="listhead"></p><div class="grid" id="grid"></div></div>
+</div>
+<script>
+const $=id=>document.getElementById(id),cv=$('c'),g=cv.getContext('2d'),dark=document.createElement('canvas'),d=dark.getContext('2d');
+const MAP=900,CAMP=150,TAU=Math.PI*2,R=Math.random,RANGE=230,HALF=.48;
+// name, shape, colour, size, speed, ability, clue
+const C=[
+['Bigfoot','ape','#6b4a33',1.35,82,'roar','tracks'],['Skunk Ape','ape','#3d3a30',1.25,80,'roar','stink'],['Wendigo','deer','#8d8677',1.2,92,'blackout','claws'],
+['Goatman','deer','#7a5c46',1.1,95,'leap','claws'],['Jackalope','small','#b08d63',.65,105,'leap','tracks'],['Mothman','wing','#4a4458',1.1,90,'blackout','dust'],
+['Jersey Devil','wing','#7a3b32',1,95,'leap','claws'],['Thunderbird','wing','#31566e',1.6,85,'roar','feathers'],['Snallygaster','wing','#4f6b3a',1.35,82,'leap','feathers'],
+['Chupacabra','dog','#6d7a62',.85,100,'leap','tracks'],['Black Dog','dog','#17171d',1.15,95,'vanish','tracks'],['Hodag','dog','#3f6b45',1.2,76,'roar','claws'],
+['Hugag','deer','#8a7a55',1.5,65,'roar','tracks'],['Dover Demon','small','#d8a878',.75,95,'vanish','tracks'],['Fresno Nightcrawler','stalk','#e8e8e2',1,78,'vanish','tracks'],
+['Flatwoods Monster','stalk','#2f7d5a',1.4,70,'blackout','stink'],['Grey Alien','stalk','#9aa6a8',.9,80,'blackout','glow'],['Hidebehind','stalk','#2a2420',1.1,90,'vanish','claws'],
+['Squonk','small','#8c6f6a',.8,60,'vanish','slime'],['Altamaha-ha','serpent','#3c6a6c',1.35,75,'roar','slime'],['Leviathan','serpent','#27455f',1.8,70,'roar','slime'],
+['Kelpie','deer','#2d5058',1.2,100,'leap','slime'],['Boggart','small','#5c4a6e',.75,85,'blackout','dust'],["Will-o'-the-wisp",'light','#8ff0d0',.8,88,'vanish','glow']
+].map(([name,shape,col,size,speed,ability,clue])=>({name,shape,col,size,speed,ability,clue,shy:['Bigfoot','Jackalope','Squonk','Hugag','Fresno Nightcrawler','Hidebehind','Boggart',"Will-o'-the-wisp"].includes(name)}));
+const CLUE={tracks:'footprints',stink:'a foul smell',claws:'claw marks',dust:'grey dust',feathers:'huge feathers',glow:'a faint glow',slime:'wet slime'};
+const POWER={roar:['ROAR','freezes anyone close'],leap:['LEAP','jumps forward fast'],vanish:['VANISH','turns invisible'],blackout:['BLACKOUT','kills the lights']};
+let found={};try{found=JSON.parse(localStorage.getItem('nightproof')||'{}')||{}}catch(e){}
+let W,H,S=1,mode=null,me,beast,hunters=[],clues=[],msgT=0,photoT=0,night,proof,cash,roll,evidence,lens,maxB,cool=0,running=false,shake=0,dawn=0;
+const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),ang=(a,b)=>Math.atan2(b.y-a.y,b.x-a.x),diff=(a,b)=>Math.abs(Math.atan2(Math.sin(a-b),Math.cos(a-b)));
+let seed=1967;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+const trees=[];while(trees.length<230){const t={x:(rnd()*2-1)*MAP,y:(rnd()*2-1)*MAP,r:14+rnd()*16};if(Math.hypot(t.x,t.y)>CAMP+40)trees.push(t)}
+
+// ---- sound (all synthesized) ----
+let ac,muted=false,amb=0,stepT=0,beat=0;
+function audio(){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}}
+function tone(f,len,vol=.15,type='sine',to){if(!ac||muted)return;const o=ac.createOscillator(),a=ac.createGain(),n=ac.currentTime;o.type=type;o.frequency.setValueAtTime(f,n);if(to)o.frequency.exponentialRampToValueAtTime(to,n+len);a.gain.setValueAtTime(vol,n);a.gain.exponentialRampToValueAtTime(.001,n+len);o.connect(a);a.connect(ac.destination);o.start(n);o.stop(n+len)}
+function hiss(len,vol,freq){if(!ac||muted)return;const n=Math.floor(ac.sampleRate*len),b=ac.createBuffer(1,n,ac.sampleRate),x=b.getChannelData(0);for(let i=0;i<n;i++)x[i]=(R()*2-1)*(1-i/n);const s=ac.createBufferSource(),f=ac.createBiquadFilter(),a=ac.createGain();s.buffer=b;f.type='bandpass';f.frequency.value=freq;a.gain.value=vol;s.connect(f);f.connect(a);a.connect(ac.destination);s.start()}
+const sfx={step:()=>hiss(.08,.12,500),shutter:()=>{hiss(.05,.5,3000);tone(1500,.07,.08,'square')},growl:s=>{tone(120/s,.8,.25,'sawtooth',45/s);hiss(.7,.15,250)},
+ snap:()=>{hiss(.06,.4,1800);hiss(.1,.3,900)},good:()=>{tone(520,.12);setTimeout(()=>tone(780,.25),110)},bad:()=>tone(200,1.1,.3,'sawtooth',40),cricket:()=>{for(let i=0;i<3;i++)setTimeout(()=>tone(4200,.04,.025),i*60)}};
+
+function say(t){$('msg').textContent=t;msgT=3.8}
+function blocked(a,b){const dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy||1;return trees.some(t=>{const k=((t.x-a.x)*dx+(t.y-a.y)*dy)/l;return k>0&&k<1&&Math.hypot(a.x+dx*k-t.x,a.y+dy*k-t.y)<t.r*.7})}
+function step(o,a,sp,dt){o.x+=Math.cos(a)*sp*dt;o.y+=Math.sin(a)*sp*dt;
+ for(const t of trees){const n=dist(o,t),m=t.r*.6+11;if(n<m&&n>0){o.x=t.x+(o.x-t.x)/n*m;o.y=t.y+(o.y-t.y)/n*m}}
+ o.x=Math.max(-MAP,Math.min(MAP,o.x));o.y=Math.max(-MAP,Math.min(MAP,o.y))}
+const lit=(h,t)=>h.light&&dist(h,t)<RANGE&&diff(ang(h,t),h.a)<HALF&&!blocked(h,t);
+
+// ---- drawing the creatures ----
+function drawBeast(c,b){const k=b.kind,s=k.size;c.save();c.translate(b.x,b.y);c.rotate(b.a);c.scale(s,s);c.fillStyle=c.strokeStyle=k.col;c.lineWidth=4;c.lineCap='round';
+ const oval=(x,y,rx,ry)=>{c.beginPath();c.ellipse(x,y,rx,ry,0,0,TAU);c.fill()},line=(...p)=>{c.beginPath();c.moveTo(p[0],p[1]);for(let i=2;i<p.length;i+=2)c.lineTo(p[i],p[i+1]);c.stroke()};
+ let ex=14;
+ if(k.shape==='ape'){oval(0,0,12,19);oval(11,0,9,9);for(const y of[-1,1]){line(0,y*17,12,y*23);oval(13,y*23,5,5)}ex=17}
+ else if(k.shape==='deer'){oval(-2,0,17,10);oval(14,0,8,7);c.strokeStyle='#d8ccb0';c.lineWidth=3;for(const y of[-1,1]){line(12,y*5,9,y*20,19,y*27);line(9,y*16,0,y*24)}ex=18}
+ else if(k.shape==='wing'){for(const y of[-1,1]){c.beginPath();c.moveTo(6,y*5);c.lineTo(-4,y*36);c.lineTo(-10,y*22);c.lineTo(-18,y*28);c.lineTo(-12,y*6);c.fill()}oval(0,0,14,9);oval(13,0,7,7);ex=16}
+ else if(k.shape==='dog'){line(-12,0,-24,7);oval(-2,0,15,9);oval(13,0,8,7);for(const y of[-1,1]){line(8,y*7,12,y*14);line(-9,y*7,-11,y*14);oval(10,y*7,3,4)}ex=17}
+ else if(k.shape==='stalk'){for(const y of[-1,1]){line(-3,y*5,-14,y*15);line(2,y*6,12,y*19)}oval(0,0,8,10);oval(9,0,11,12);ex=13}
+ else if(k.shape==='serpent'){c.lineWidth=11;c.beginPath();c.moveTo(12,0);c.bezierCurveTo(-4,-18,-12,18,-32,-4);c.stroke();oval(14,0,10,8);ex=18}
+ else if(k.shape==='light'){for(let r=22;r>4;r-=6){c.globalAlpha=.25;oval(0,0,r,r)}c.globalAlpha=1;oval(0,0,6,6);ex=2}
+ else{oval(0,0,10,9);oval(9,0,8,8);for(const y of[-1,1])line(7,y*5,-6,y*13);if(k.name==='Jackalope'){c.strokeStyle='#d8ccb0';c.lineWidth=2;for(const y of[-1,1])line(11,y*3,13,y*14,19,y*17)}ex=12}
+ c.fillStyle=k.name==='Mothman'||k.name==='Black Dog'?'#ff3b30':'#fff0aa';for(const y of[-4,4])oval(ex,y,2.3,2.3);c.restore()}
+function icon(canvas,kind,hidden){const c=canvas.getContext('2d');canvas.width=canvas.height=160;c.translate(80,80);c.scale(2.2/Math.max(1,kind.size),2.2/Math.max(1,kind.size));c.scale(Math.max(1,kind.size)**.3,Math.max(1,kind.size)**.3);
+ drawBeast(c,{x:0,y:0,a:-Math.PI/2,kind:hidden?{...kind,col:'#2a3342'}:kind})}
+
+// ---- game setup ----
+function screen(id){$('title').hidden=id!=='title';$('list').hidden=id!=='list'}
+function showList(pick){screen('list');$('list').scrollTop=0;const n=C.filter(k=>found[k.name]).length;
+ $('listhead').textContent=pick?'Pick your cryptid.':'Photographed '+n+' of '+C.length+'. Snap one to reveal it.';$('grid').textContent='';
+ for(const k of C){const b=document.createElement(pick?'button':'div');b.className='card';const c=document.createElement('canvas'),known=pick||found[k.name];icon(c,k,!known);
+  const name=document.createElement('div');name.textContent=known?k.name:'???';const info=document.createElement('small');
+  info.textContent=pick?(k.shy?'Shy, hides. ':'Attacks. ')+POWER[k.ability][0]+': '+POWER[k.ability][1]:known?'Best shot '+found[k.name]+(k.shy?' · shy':''):'Leaves '+CLUE[k.clue];
+  b.append(c,name,info);if(pick)b.onclick=()=>start('monster',k);$('grid').append(b)}}
+function start(m,kind){mode=m;audio();screen(null);$('photo').hidden=true;running=false;cool=0;night=1;clues=[];dawn=0;$('run').classList.remove('on');$('light').hidden=m!=='hunter';
+ if(m==='hunter'){cash=0;lens=1;maxB=100;$('act').textContent='SNAP';hunterNight()}
+ else{beast={x:0,y:-700,a:Math.PI/2,kind,state:'you',hide:0};me=beast;$('act').textContent=POWER[kind.ability][0];monsterNight()}}
+const goal=()=>60+night*40;
+function hunterNight(){me={x:0,y:60,a:-Math.PI/2,light:true,batt:maxB,stun:0};proof=0;roll=[];clues=[];hunters=[];beast={x:0,y:-600,a:0,kind:C[0],state:'hidden',t:4,burn:0,cd:6,hide:0};say('NIGHT '+night+'. Get '+goal()+' Proof.')}
+function monsterNight(){evidence=0;dawn=40+night*8;beast.x=0;beast.y=-700;cool=0;const n=Math.min(6,2+night);
+ hunters=Array.from({length:n},(_,i)=>{const a=Math.PI*(i/(n-1))*1.2-.3;return{x:Math.cos(a)*440,y:Math.sin(a)*440,a:R()*TAU,light:true,wa:R()*TAU,t:1,flash:0,stun:0,off:0}});say(beast.kind.shy?'NIGHT '+night+'. Do not get caught on camera until dawn.':'NIGHT '+night+'. Hunt all '+n+'.')}
+function end(text){mode=null;$('result').textContent=text;screen('title');$('title').scrollTop=0}
+
+function spawn(){const a=R()*TAU,x=me.x+Math.cos(a)*400,y=me.y+Math.sin(a)*400;if(Math.hypot(x,y)<CAMP+80||Math.abs(x)>MAP||Math.abs(y)>MAP)return;
+ const fresh=C.filter(k=>!found[k.name]),kind=fresh.length&&R()<.7?fresh[R()*fresh.length|0]:C[R()*C.length|0];
+ Object.assign(beast,{x,y,kind,state:'stalk',t:25,burn:0,cd:5,hide:0});
+ clues=[];for(let i=1;i<=7;i++){const k=i/8;clues.push({x:me.x+(x-me.x)*k+(R()-.5)*30,y:me.y+(y-me.y)*k+(R()-.5)*30,a:ang(me,beast),type:kind.clue,read:false})}
+ say('Something is out there. Look for clues.');sfx.snap()}
+
+function act(){if(!mode||cool>0)return;
+ if(mode==='monster'){const k=beast.kind.ability;cool=9;
+  if(k==='roar'){sfx.growl(beast.kind.size);shake=.5;let n=0;for(const h of hunters)if(dist(h,beast)<280){h.stun=2.5;n++}say(n?n+' frozen in fear.':'You roar into the dark.')}
+  else if(k==='leap'){for(let i=0;i<20;i++)step(beast,beast.a,200,.05);hiss(.4,.4,700);say('You leap!');cool=6}
+  else if(k==='vanish'){beast.hide=4;tone(900,.6,.15,'sine',150);say('They cannot see you.')}
+  else{for(const h of hunters)if(dist(h,beast)<380)h.off=4;tone(300,.5,.3,'square',30);say('Their lights die.')}
+  return}
+ if(me.stun>0)return;
+ if(roll.length>=6)return say('Film full. Upload at camp.');
+ if(me.batt<4)return say('Battery dead. Recharge at camp.');
+ cool=1.2;me.batt-=4;me.flash=.25;sfx.shutter();
+ const n=dist(me,beast),range=RANGE*(lens>1?1.6:1),k=beast.kind;let s=0;
+ if(beast.state!=='hidden'&&beast.hide<=0&&n<range&&diff(ang(me,beast),me.a)<HALF&&!blocked(me,beast))
+  s=Math.round(30+40*Math.max(0,1-n/range)+30*(1-diff(ang(me,beast),me.a)/HALF));
+ if(s){roll.push(s);found[k.name]=Math.max(found[k.name]||0,s);try{localStorage.setItem('nightproof',JSON.stringify(found))}catch(e){}
+  if(k.shy){beast.state='bolt';beast.fear=1.6}else if(beast.state!=='flee'){beast.state='charge';beast.t=5}say('Got it: '+k.name+'!')}
+ const p=$('pc').getContext('2d');p.fillStyle='#0e1420';p.fillRect(0,0,140,110);
+ if(s)drawBeast(p,{x:70,y:62,a:Math.PI/2,kind:{...k,size:Math.min(1.5,k.size*(.8+s/100))}});
+ $('ptext').textContent=s?s+' '+(s>=80?'UNDENIABLE':s>=60?'Convincing':'Blurry'):'Just trees';$('photo').hidden=false;photoT=2.5}
+
+function caught(){const lost=roll.length;roll=[];me.x=0;me.y=60;beast.state='hidden';beast.t=8;clues=[];shake=.6;sfx.bad();say(beast.kind.name+' got you.'+(lost?' Your photos are gone.':''))}
+function shyMove(dt,n,shining,moving){const b=beast,k=b.kind;
+ if(b.burn>1.2||b.t<=0){b.state='flee';b.t=2.5;b.burn=0;clues=[];say(k.name+' slipped away.');return}
+ const hears=k.name==='Hugag'?80:running&&moving?240:110;
+ if(b.state!=='bolt'&&(n<hears||shining&&n<150)){b.state='bolt';b.fear=1.6;say(k.name+' spotted you! It runs.');sfx.step()}
+ if(b.state==='bolt'){b.a=ang(me,b);if(Math.abs(b.x)>MAP-60||Math.abs(b.y)>MAP-60)b.a+=Math.PI/2;step(b,b.a,k.speed+night*5,dt);if((b.fear-=dt)<=0)b.state='stalk'}
+ else{b.a+=(R()-.5)*4*dt;step(b,b.a,18,dt)}}
+function hunterGame(dt,mv,moving){
+ const home=Math.hypot(me.x,me.y)<CAMP,b=beast,k=b.kind;
+ me.stun=Math.max(0,me.stun-dt);me.off=Math.max(0,(me.off||0)-dt);
+ if(moving&&!me.stun){step(me,mv,running?170:115,dt);if((stepT-=dt)<=0){sfx.step();stepT=running?.22:.36}}
+ if(home){me.batt=Math.min(maxB,me.batt+20*dt)}else if(me.light){me.batt=Math.max(0,me.batt-.8*dt);if(!me.batt)me.light=false}
+ for(const c of clues)if(!c.read&&dist(me,c)<28){c.read=true;say('Clue: '+CLUE[c.type]+'. Keep following.');tone(660,.1,.1)}
+ b.t-=dt;b.hide=Math.max(0,b.hide-dt);
+ if(b.state==='hidden'){if(b.t<=0&&!home)spawn();return}
+ const n=dist(me,b),shining=!me.off&&b.hide<=0&&lit(me,b);
+ b.burn=shining?b.burn+dt:Math.max(0,b.burn-dt*.5);
+ if(n<320&&(beat-=dt)<=0){tone(55,.16,.4);beat=Math.max(.35,n/300)}
+ if(b.state==='flee'){step(b,ang(me,b),170,dt);if(b.t<=0){b.state='hidden';b.t=6+R()*4;clues=[]}return}
+ if(home){b.state='flee';b.t=2;return}
+ if(k.shy){shyMove(dt,n,shining,moving);return}
+ if(b.burn>2){b.state='flee';b.t=2.5;b.burn=0;b.hide=0;say('The light drove it away!');return}
+ if(b.state==='stalk'&&n<150){b.state='charge';b.t=6;say(k.name+' is coming. Light it up!');sfx.growl(k.size)}
+ if(b.state==='charge'&&(b.cd-=dt)<=0&&n<230){b.cd=8;
+  if(k.ability==='roar'){me.stun=.8;shake=.4;sfx.growl(k.size);say('Its roar freezes you!')}
+  else if(k.ability==='leap'){for(let i=0;i<6;i++)step(b,ang(b,me),180,.05);hiss(.4,.4,700);say('It leaps!')}
+  else if(k.ability==='vanish'){b.hide=2.5;say('It vanished...')}
+  else{me.off=2;tone(300,.5,.3,'square',30);say('Your light flickers out!')}}
+ b.a=ang(b,me);
+ let sp=b.state==='charge'?Math.min(108,k.speed*.85+night*4):25+night*4;if(shining)sp*=.3;
+ step(b,b.a,sp,dt);
+ if(dist(me,b)<20+k.size*6)caught();
+ else if(b.t<=0){b.state='flee';b.t=2.5}}
+
+function monsterGame(dt,mv,moving){
+ const k=beast.kind;beast.hide=Math.max(0,beast.hide-dt);
+ const unseen=beast.hide>0,burned=!unseen&&hunters.some(h=>!h.stun&&!h.off&&lit(h,beast));
+ if(moving){beast.a=mv;step(beast,mv,(running?k.speed*1.6:k.speed*1.15)*(burned?.55:1),dt);if((stepT-=dt)<=0){hiss(.1,.15*k.size,250);stepT=running?.25:.42}}
+ for(const h of hunters){h.flash=Math.max(0,h.flash-dt);h.off=Math.max(0,h.off-dt);
+  if(h.stun){h.stun=Math.max(0,h.stun-dt)}
+  else{const n=dist(h,beast),sees=!unseen&&!h.off&&n<RANGE&&!blocked(h,beast)&&(diff(ang(h,beast),h.a)<.9||n<90);
+   if(sees){const to=ang(h,beast),turn=Math.atan2(Math.sin(to-h.a),Math.cos(to-h.a));h.a+=Math.sign(turn)*Math.min(Math.abs(turn),(1.5+night*.3)*dt);
+    if(!k.shy){if(n<130)step(h,to+Math.PI,60+night*6,dt)}else if(n>100)step(h,to,55+night*6,dt);
+    h.t-=dt;if(h.t<=0&&lit(h,beast)){h.t=2.6;h.flash=.25;sfx.shutter();evidence=Math.min(100,evidence+10+night);say('FLASH! They got a photo of you.')}}
+   else{h.t=Math.max(h.t-dt,.7);h.wa+=(R()-.5)*3*dt;if(k.shy&&!unseen)h.wa+=Math.sin(ang(h,beast)-h.wa)*.5*dt;if(Math.abs(h.x)>MAP-40||Math.abs(h.y)>MAP-40)h.wa=Math.atan2(-h.y,-h.x);step(h,h.wa,45+night*5,dt);h.a=h.wa+Math.sin(performance.now()/600+h.t)*.7}}
+  if(!k.shy&&dist(h,beast)<18+k.size*8){h.dead=true;shake=.4;sfx.bad();say('Caught one.')}}
+ hunters=hunters.filter(h=>!h.dead);
+ if(evidence>=100)end('They have PROOF of '+k.name+'. The hunters win on night '+night+'.');
+ else if(k.shy?(dawn-=dt)<=0:!hunters.length){if(night>=5)end(k.name+' survived all 5 nights. Monster wins!');else{night++;sfx.good();monsterNight()}}}
+
+function drawHunter(h){g.save();g.translate(h.x,h.y);g.rotate(h.a);g.fillStyle=h.stun?'#8fa8ff':'#d9783c';g.beginPath();g.arc(0,0,11,0,TAU);g.fill();g.fillStyle='#111';g.fillRect(6,-5,10,10);g.restore();
+ if(h.flash>0){g.fillStyle='rgba(255,255,255,'+h.flash*3+')';g.beginPath();g.arc(h.x,h.y,60,0,TAU);g.fill()}}
+const CC={tracks:'#c9b48a',stink:'#a9c94a',claws:'#e8e0d0',dust:'#b8b4c4',feathers:'#8ec5e8',glow:'#8ff0d0',slime:'#5fd0b0'};
+function drawClue(c){g.save();g.translate(c.x,c.y);g.rotate(c.a);g.fillStyle=g.strokeStyle=CC[c.type];g.globalAlpha=c.read?.35:.9;g.lineWidth=2;
+ if(c.type==='claws')for(const y of[-5,0,5]){g.beginPath();g.moveTo(-8,y);g.lineTo(8,y+3);g.stroke()}
+ else if(c.type==='tracks')for(const[x,y]of[[-7,-5],[7,5]]){g.beginPath();g.ellipse(x,y,6,4,0,0,TAU);g.fill()}
+ else if(c.type==='feathers'){g.beginPath();g.ellipse(0,0,13,3,.4,0,TAU);g.fill()}
+ else for(const[x,y,r]of[[-6,2,5],[3,-4,4],[7,5,3]]){g.beginPath();g.arc(x,y,r,0,TAU);g.fill()}g.restore()}
+function hole(x,y,r,a,half,strength){const gr=d.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,'rgba(0,0,0,'+strength+')');gr.addColorStop(.7,'rgba(0,0,0,'+strength*.85+')');gr.addColorStop(1,'rgba(0,0,0,0)');
+ d.fillStyle=gr;d.beginPath();d.moveTo(x,y);d.arc(x,y,r,a-half,a+half);d.fill()}
+function draw(){
+ const f=mode?me:{x:0,y:0},j=shake>0?14:0,ox=W/2-f.x*S+(R()-.5)*j,oy=H/2-f.y*S+(R()-.5)*j,nt=mode?night:1;
+ g.setTransform(1,0,0,1,0,0);g.fillStyle='#05070b';g.fillRect(0,0,W,H);g.setTransform(S,0,0,S,ox,oy);
+ g.fillStyle='#26402a';g.fillRect(-MAP-30,-MAP-30,MAP*2+60,MAP*2+60);
+ g.fillStyle='#5a4a30';g.beginPath();g.arc(0,0,CAMP,0,TAU);g.fill();g.fillStyle='#ff9a3c';g.beginPath();g.arc(0,0,12+R()*3,0,TAU);g.fill();
+ for(const c of clues)drawClue(c);
+ if(mode){for(const h of hunters)drawHunter(h);if(mode==='hunter'){drawHunter(me);if(beast.state!=='hidden'&&beast.hide<=0)drawBeast(g,beast)}}
+ for(const t of trees){g.fillStyle='#173222';g.beginPath();g.arc(t.x,t.y,t.r,0,TAU);g.fill();g.fillStyle='#24492f';g.beginPath();g.arc(t.x-3,t.y-3,t.r*.55,0,TAU);g.fill()}
+ d.setTransform(1,0,0,1,0,0);d.globalCompositeOperation='source-over';d.clearRect(0,0,W,H);
+ d.fillStyle=mode==='monster'?'rgba(3,5,10,.68)':'rgba(3,5,10,'+Math.min(.99,.92+nt*.015)+')';d.fillRect(0,0,W,H);
+ d.globalCompositeOperation='destination-out';d.setTransform(S,0,0,S,ox,oy);
+ hole(0,0,CAMP+60,0,Math.PI,1);
+ if(mode==='hunter'){hole(me.x,me.y,85-nt*5,0,Math.PI,.9);if(me.light&&!me.off)hole(me.x,me.y,RANGE*1.1,me.a,HALF,1);if(me.flash>0)hole(me.x,me.y,RANGE*(lens>1?1.6:1),me.a,HALF,1)}
+ if(mode==='monster'){hole(me.x,me.y,130,0,Math.PI,.9);for(const h of hunters)if(!h.off)hole(h.x,h.y,RANGE*1.1,h.a,HALF,1)}
+ g.setTransform(1,0,0,1,0,0);g.drawImage(dark,0,0);g.setTransform(S,0,0,S,ox,oy);
+ if(mode==='monster'){g.globalAlpha=beast.hide>0?.3:1;drawBeast(g,beast);g.globalAlpha=1}
+ else if(mode&&beast.state!=='hidden'&&beast.hide<=0){g.fillStyle='#fff0aa';for(const s of[-4,4]){g.beginPath();g.arc(beast.x+Math.cos(beast.a)*14-Math.sin(beast.a)*s,beast.y+Math.sin(beast.a)*14+Math.cos(beast.a)*s,2,0,TAU);g.fill()}
+  if(beast.burn>0){g.fillStyle='#ffb45c';g.fillRect(beast.x-25,beast.y-45,50*Math.min(1,beast.burn/2),6)}}}
+
+function resize(){const r=$('game').getBoundingClientRect(),p=Math.min(devicePixelRatio,2);W=cv.width=dark.width=Math.round(r.width*p);H=cv.height=dark.height=Math.round(r.height*p);S=Math.max(W,H)/900}
+addEventListener('resize',resize);
+const keys={};let move=null,aim=null,mouse=null;
+addEventListener('keydown',e=>{keys[e.code]=true;if(!mode||e.repeat)return;if(e.code==='Space'){e.preventDefault();act()}if(e.code==='KeyF')light()});
+addEventListener('keyup',e=>keys[e.code]=false);
+function light(){if(mode==='hunter')me.light=!me.light&&me.batt>0}
+cv.addEventListener('pointerdown',e=>{audio();cv.setPointerCapture(e.pointerId);if(e.pointerType==='mouse')return;const p={id:e.pointerId,x0:e.clientX,y0:e.clientY,x:e.clientX,y:e.clientY};if(e.clientX<innerWidth/2&&!move)move=p;else aim=p});
+cv.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'){mouse={x:e.clientX,y:e.clientY};return}for(const p of[move,aim])if(p&&p.id===e.pointerId){p.x=e.clientX;p.y=e.clientY}});
+for(const ev of['pointerup','pointercancel'])cv.addEventListener(ev,e=>{if(move&&move.id===e.pointerId)move=null;if(aim&&aim.id===e.pointerId)aim=null});
+function upload(){if(!roll.length)return say('No photos to upload.');const t=Math.floor(roll.sort((a,b)=>b-a).reduce((n,v,i)=>n+(i?v*.25:v),0));roll=[];proof+=t;cash+=t;sfx.good();
+ if(proof<goal())return say('Uploaded! +'+t+' Proof');
+ if(night>=5)return end('You survived 5 nights and PROVED it. Hunter wins!');night++;hunterNight()}
+function buy(cost,own,fn,text){if(own)return say('You already own that.');if(cash<cost)return say('Not enough cash.');cash-=cost;fn();sfx.good();say(text)}
+const buttons={act,light,run:()=>{running=!running;$('run').classList.toggle('on',running)},menu:()=>end('Choose your side.'),up:upload,
+ sound:()=>{muted=!muted;audio();$('sound').textContent=muted?'SOUND OFF':'SOUND ON'},
+ lens:()=>buy(80,lens>1,()=>lens=2,'Zoom lens: photos reach farther'),batt:()=>buy(60,maxB>100,()=>maxB=200,'Battery doubled')};
+for(const[id,fn]of Object.entries(buttons)){$(id).addEventListener('pointerdown',e=>{e.preventDefault();fn()});$(id).addEventListener('click',e=>{if(e.detail===0)fn()})}
+$('hunter').onclick=()=>start('hunter');$('monster').onclick=()=>{audio();showList(true)};$('logbtn').onclick=()=>showList(false);$('back').onclick=()=>screen('title');
+
+let prev=performance.now();
+function loop(now){const dt=Math.min(.05,(now-prev)/1000);prev=now;
+ if(mode){
+  let x=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0),y=(keys.KeyS||keys.ArrowDown?1:0)-(keys.KeyW||keys.ArrowUp?1:0);
+  if(move&&Math.hypot(move.x-move.x0,move.y-move.y0)>8){x=move.x-move.x0;y=move.y-move.y0}
+  const moving=!!(x||y),mv=Math.atan2(y,x),sprint=keys.ShiftLeft&&!running;if(sprint)running=true;
+  if(mode==='hunter'){
+   if(aim&&Math.hypot(aim.x-aim.x0,aim.y-aim.y0)>8)me.a=Math.atan2(aim.y-aim.y0,aim.x-aim.x0);
+   else if(mouse){const r=$('game').getBoundingClientRect();me.a=Math.atan2(mouse.y-r.top-r.height/2,mouse.x-r.left-r.width/2)}
+   else if(moving)me.a=mv;
+   if(me.flash>0)me.flash-=dt}
+  cool=Math.max(0,cool-dt);shake-=dt;
+  if((amb-=dt)<=0){sfx.cricket();amb=1+R()*2.5}
+  (mode==='hunter'?hunterGame:monsterGame)(dt,mv,moving);if(sprint)running=false;
+  if((msgT-=dt)<=0)$('msg').textContent='';if((photoT-=dt)<=0)$('photo').hidden=true}
+ const home=mode==='hunter'&&Math.hypot(me.x,me.y)<CAMP;
+ if(mode==='hunter'){$('stats').textContent=`NIGHT ${night}/5\nPROOF ${proof}/${goal()}  $${cash}\nBATT ${Math.round(me.batt/maxB*100)}%  FILM ${roll.length}/6\n${home?'AT CAMP':'CAMP '+Math.round(dist(me,{x:0,y:0})/10)+'m '+'→↘↓↙←↖↑↗'[(Math.round(Math.atan2(-me.y,-me.x)/(TAU/8))+8)%8]}`;$('light').classList.toggle('on',me.light)}
+ else $('stats').textContent=mode?`NIGHT ${night}/5  ${beast.kind.name}\n${beast.kind.shy?'DAWN IN '+Math.ceil(dawn)+'s':'HUNTERS '+hunters.length}\nPROOF ON YOU ${Math.min(100,evidence)}%\n${cool?'ready in '+Math.ceil(cool):POWER[beast.kind.ability][0]+' ready'}`:'';
+ $('camp').style.display=home?'flex':'none';$('pad').style.display=mode?'flex':'none';$('top').style.display=mode?'flex':'none';
+ draw();requestAnimationFrame(loop)}
+resize();requestAnimationFrame(loop);
+</script>
+
+</body></html>
